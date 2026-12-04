@@ -376,10 +376,16 @@ ASIO driver, including a saved setup, a separate worker opens and closes that
 setup with a ten-second deadline. A driver that crashes, hangs, or rejects the
 setup is skipped rather than being loaded into the main app. It tries each
 native ASIO driver before compatibility wrappers, so an unavailable legacy
-driver does not hide a working interface. If no ASIO driver can start, Studio
-Duo reports the fallback
-in the status bar and opens shared Windows Audio so recording remains
-available. Opening **Settings** (gear icon) > **Audio / MIDI** rescans all
+driver does not hide a working interface. If no ASIO driver can start, or a
+saved device such as a disconnected interface is missing, Studio Duo reports
+the fallback in the status bar and opens shared Windows Audio (then other
+Windows backends) so recording remains available. When Windows exposes no
+usable input, Studio Duo still opens the output device so playback and editing
+work, and the status bar explains that recording is unavailable. Every backend
+opens all of the device's hardware inputs by default. Arming, monitoring, or
+recording a track on an input that was disabled in Settings enables that input
+automatically, so a guitar on a second instrument jack (for example a Focusrite
+Scarlett input 2) is captured without extra setup. Opening **Settings** (gear icon) > **Audio / MIDI** rescans all
 backends and
 selects one with input devices when the current backend is empty. When no audio
 device is open, Settings starts with shared **Windows Audio** instead of

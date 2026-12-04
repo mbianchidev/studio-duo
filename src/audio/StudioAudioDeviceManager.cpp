@@ -200,6 +200,39 @@ juce::String preferredAvailableAudioDeviceType(
     return currentType;
 }
 
+juce::StringArray windowsFallbackDeviceTypeOrder(
+    const std::vector<AudioDeviceTypeAvailability>& deviceTypes)
+{
+    juce::StringArray result;
+    const auto addMatching = [&](auto predicate)
+    {
+        for (const auto& type : deviceTypes)
+            if (!type.typeName.equalsIgnoreCase("ASIO")
+                && type.hasOutputDevices
+                && predicate(type))
+                result.addIfNotAlreadyThere(type.typeName, true);
+    };
+    addMatching([](const auto& type)
+                { return type.typeName.equalsIgnoreCase("Windows Audio"); });
+    addMatching([](const auto& type) { return type.hasInputDevices; });
+    addMatching([](const auto&) { return true; });
+    return result;
+}
+
+std::optional<juce::BigInteger> inputChannelsIncluding(
+    const juce::BigInteger& activeChannels,
+    int availableChannels,
+    int firstChannel,
+    int channelCount)
+{
+    if (firstChannel < 0 || channelCount < 1
+        || firstChannel + channelCount > availableChannels)
+        return std::nullopt;
+    auto channels = activeChannels;
+    channels.setRange(firstChannel, channelCount, true);
+    return channels;
+}
+
 int callbackChannelIndex(
     const juce::BigInteger& activeChannels,
     int physicalChannel) noexcept
@@ -414,11 +447,17 @@ juce::Result StudioAudioDeviceManager::initialiseStudioAudio(
                     + ". "
                     + retryResult.getErrorMessage());
             }
-#endif
+            return initialiseWindowsAudioFallback(
+                "Saved "
+                + saved->getStringAttribute("deviceType")
+                + " setup failed: "
+                + detail);
+#else
             return juce::Result::fail(
                 "Saved audio device setup failed: "
                 + detail
                 + ". Open I/O to select or reset the device.");
+#endif
         }
     }
 
@@ -458,11 +497,21 @@ juce::Result StudioAudioDeviceManager::initialiseStudioAudio(
             asioResult.getErrorMessage());
     }
 
-    addWindowsFallbackDeviceTypes();
-    const auto error = initialiseWithDefaultDevices(1, 2);
+    const auto fallbackResult = initialiseWindowsAudioFallback({});
+    if (fallbackResult.failed())
+        logResult(StudioLogLevel::error, fallbackResult.getErrorMessage());
+    else
+        logResult(
+            StudioLogLevel::info,
+            "opened "
+            + getCurrentAudioDeviceType()
+            + " device "
+            + getCurrentAudioDevice()->getName());
+    return fallbackResult;
 #else
-    const auto error = initialiseWithDefaultDevices(1, 2);
-#endif
+    const auto error = initialiseWithDefaultDevices(
+        maximumHardwareAudioChannels,
+        defaultOutputChannelsNeeded);
     if (error.isNotEmpty())
     {
         logResult(
@@ -490,6 +539,7 @@ juce::Result StudioAudioDeviceManager::initialiseStudioAudio(
         + " device "
         + getCurrentAudioDevice()->getName());
     return juce::Result::ok();
+#endif
 }
 
 juce::String StudioAudioDeviceManager::initialiseCheckedSetup(
@@ -507,7 +557,11 @@ juce::String StudioAudioDeviceManager::initialiseCheckedSetup(
         "Opening " + setup.getStringAttribute("deviceType")
             + " device " + audioDeviceSetupName(setup) + ".");
     flushStudioLog();
-    return juce::AudioDeviceManager::initialise(1, 2, &setup, false);
+    return juce::AudioDeviceManager::initialise(
+        maximumHardwareAudioChannels,
+        defaultOutputChannelsNeeded,
+        &setup,
+        false);
 }
 
 #if JUCE_WINDOWS
@@ -557,69 +611,94 @@ juce::Result StudioAudioDeviceManager::initialiseAsioDevices(
 }
 
 juce::Result StudioAudioDeviceManager::initialiseWindowsAudioFallback(
-    const juce::String& asioFailure)
+    const juce::String& preferredFailure)
 {
     addWindowsFallbackDeviceTypes();
     const auto& deviceTypes = getAvailableDeviceTypes();
     markDeviceTypesScanned();
-    const auto availability = deviceTypeAvailability(deviceTypes);
-
-    juce::String fallbackType;
-    for (const auto& type : availability)
-    {
-        if (type.typeName.equalsIgnoreCase("Windows Audio")
-            && type.hasInputDevices)
-        {
-            fallbackType = type.typeName;
-            break;
-        }
-    }
-    if (fallbackType.isEmpty())
-    {
-        for (const auto& type : availability)
-        {
-            if (!type.typeName.equalsIgnoreCase("ASIO")
-                && type.hasInputDevices
-                && type.hasOutputDevices)
-            {
-                fallbackType = type.typeName;
-                break;
-            }
-        }
-    }
-    if (fallbackType.isEmpty())
+    const auto candidates =
+        windowsFallbackDeviceTypeOrder(deviceTypeAvailability(deviceTypes));
+    const auto prefix = preferredFailure.isNotEmpty()
+        ? preferredFailure + ". "
+        : juce::String();
+    if (candidates.isEmpty())
     {
         return juce::Result::fail(
-            asioFailure
-            + ". No Windows audio input device was found. "
-              "Check Windows microphone privacy settings and open Settings "
-              "after reconnecting the device.");
+            prefix
+            + "No Windows audio output device was found. "
+              "Connect speakers or headphones, then open Settings.");
     }
 
-    setCurrentAudioDeviceType(fallbackType, false);
-    const auto fallbackError = initialiseWithDefaultDevices(1, 2);
-    if (fallbackError.isNotEmpty() || getCurrentAudioDevice() == nullptr)
+    juce::StringArray failures;
+    for (const auto& typeName : candidates)
     {
-        const auto detail = fallbackError.isNotEmpty()
-            ? fallbackError
-            : juce::String("the fallback device did not open");
-        return juce::Result::fail(
-            asioFailure
-            + ". "
-            + fallbackType
-            + " fallback also failed: "
-            + detail
-            + ". Open Settings to select another device.");
+        auto outputOnly = false;
+        const auto error = openWindowsAudioType(typeName, outputOnly);
+        if (error.isNotEmpty())
+        {
+            failures.add(typeName + ": " + error);
+            logError(
+                "audio.startup",
+                typeName + " fallback failed: " + error);
+            continue;
+        }
+
+        juce::StringArray notices;
+        if (preferredFailure.isNotEmpty())
+            notices.add(
+                "The preferred audio device could not start, so Studio Duo opened "
+                + typeName
+                + ". Open Settings to select it again after reconnecting it.");
+        if (outputOnly)
+            notices.add(
+                "No audio input could be opened, so playback and editing "
+                "work but recording is unavailable. Check Windows "
+                "microphone privacy settings or connect an audio interface.");
+        startupNotice = notices.joinIntoString(" ");
+        if (startupNotice.isNotEmpty())
+            logInfo(
+                "audio.startup",
+                startupNotice
+                    + (preferredFailure.isNotEmpty()
+                           ? " Detail: " + preferredFailure
+                           : juce::String()));
+        return juce::Result::ok();
     }
 
-    startupNotice =
-        "ASIO could not start, so Studio Duo opened "
-        + fallbackType
-        + ". Open Settings to retry the preferred ASIO driver.";
+    return juce::Result::fail(
+        prefix
+        + "Windows audio fallback failed. "
+        + failures.joinIntoString("; ")
+        + ". Open Settings to select another device.");
+}
+
+juce::String StudioAudioDeviceManager::openWindowsAudioType(
+    const juce::String& typeName, bool& outputOnly)
+{
+    setCurrentAudioDeviceType(typeName, false);
+    outputOnly = false;
+    const auto duplexError = initialiseWithDefaultDevices(
+        maximumHardwareAudioChannels,
+        defaultOutputChannelsNeeded);
+    if (duplexError.isEmpty() && getCurrentAudioDevice() != nullptr)
+        return {};
+
     logInfo(
         "audio.startup",
-        startupNotice + " ASIO detail: " + asioFailure);
-    return juce::Result::ok();
+        typeName + " could not open input and output together ("
+            + (duplexError.isNotEmpty()
+                   ? duplexError
+                   : juce::String("no device opened"))
+            + "); retrying output only.");
+    outputOnly = true;
+    const auto outputError = initialiseWithDefaultDevices(
+        0,
+        defaultOutputChannelsNeeded);
+    if (outputError.isEmpty() && getCurrentAudioDevice() != nullptr)
+        return {};
+    return outputError.isNotEmpty()
+        ? outputError
+        : juce::String("the device did not open");
 }
 #endif
 
@@ -650,6 +729,55 @@ juce::String StudioAudioDeviceManager::takeStartupNotice()
     auto notice = startupNotice;
     startupNotice.clear();
     return notice;
+}
+
+juce::Result StudioAudioDeviceManager::enableInputChannels(
+    int firstChannel, int channelCount)
+{
+    auto* device = getCurrentAudioDevice();
+    if (device == nullptr)
+        return juce::Result::fail("No audio device is open.");
+
+    const auto active = device->getActiveInputChannels();
+    const auto required = inputChannelsIncluding(
+        active,
+        device->getInputChannelNames().size(),
+        firstChannel,
+        channelCount);
+    if (!required.has_value())
+        return juce::Result::fail(
+            "Input "
+            + juce::String(firstChannel + 1)
+            + " is not available on "
+            + device->getName()
+            + ". Open Settings to select another input.");
+    if (*required == active)
+        return juce::Result::ok();
+
+    auto setup = getAudioDeviceSetup();
+    if (setup.inputDeviceName.isEmpty())
+        return juce::Result::fail(
+            "No audio input device is selected. Open Settings to choose one.");
+    setup.inputChannels = *required;
+    setup.useDefaultInputChannels = false;
+    logInfo(
+        "audio.device",
+        "Enabling input channels "
+            + required->toString(2)
+            + " on "
+            + device->getName()
+            + ".");
+    if (const auto error = setAudioDeviceSetup(setup, true); error.isNotEmpty())
+        return juce::Result::fail("Could not enable the audio input: " + error);
+
+    auto* reopened = getCurrentAudioDevice();
+    for (auto channel = firstChannel; channel < firstChannel + channelCount; ++channel)
+        if (reopened == nullptr || !reopened->getActiveInputChannels()[channel])
+            return juce::Result::fail(
+                "The audio driver did not enable input "
+                + juce::String(channel + 1)
+                + ". Open Settings to check the device.");
+    return juce::Result::ok();
 }
 
 void StudioAudioDeviceManager::prepareDeviceTypesForSettings()

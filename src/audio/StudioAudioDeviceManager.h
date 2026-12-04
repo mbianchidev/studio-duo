@@ -2,11 +2,13 @@
 
 #include <juce_audio_devices/juce_audio_devices.h>
 
+#include <optional>
 #include <vector>
 
 namespace studio
 {
 inline constexpr int maximumHardwareAudioChannels = 256;
+inline constexpr int defaultOutputChannelsNeeded = 2;
 
 struct AudioDeviceTypeAvailability
 {
@@ -26,6 +28,13 @@ preferredAsioDeviceSetup(const juce::String& deviceName);
     const juce::String& currentType,
     const std::vector<AudioDeviceTypeAvailability>& deviceTypes,
     bool deviceIsOpen = true);
+[[nodiscard]] juce::StringArray windowsFallbackDeviceTypeOrder(
+    const std::vector<AudioDeviceTypeAvailability>& deviceTypes);
+[[nodiscard]] std::optional<juce::BigInteger> inputChannelsIncluding(
+    const juce::BigInteger& activeChannels,
+    int availableChannels,
+    int firstChannel,
+    int channelCount);
 [[nodiscard]] int callbackChannelIndex(
     const juce::BigInteger& activeChannels,
     int physicalChannel) noexcept;
@@ -45,6 +54,8 @@ public:
     [[nodiscard]] juce::Result saveCurrentSetup() const;
     [[nodiscard]] juce::String takeStartupNotice();
     void prepareDeviceTypesForSettings();
+    [[nodiscard]] juce::Result enableInputChannels(
+        int firstChannel, int channelCount);
 
 private:
     [[nodiscard]] juce::String initialiseCheckedSetup(
@@ -54,7 +65,9 @@ private:
         const juce::StringArray& deviceNames,
         const juce::String& deviceNameToTryLast);
     [[nodiscard]] juce::Result initialiseWindowsAudioFallback(
-        const juce::String& asioFailure);
+        const juce::String& preferredFailure);
+    [[nodiscard]] juce::String openWindowsAudioType(
+        const juce::String& typeName, bool& outputOnly);
 #endif
     void addWindowsFallbackDeviceTypes();
     void markDeviceTypesScanned() noexcept;

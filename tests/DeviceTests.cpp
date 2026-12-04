@@ -161,6 +161,44 @@ void deviceTests()
                == "Virtual Microphone",
            "Settings can select an input-only device type.");
 
+    const std::vector<studio::AudioDeviceTypeAvailability>
+        windowsFallbackTypes {
+            { "ASIO", true, true },
+            { "DirectSound", true, true },
+            { "Windows Audio (Exclusive Mode)", false, true },
+            { "Windows Audio", false, true },
+            { "Virtual Microphone", true, false }
+        };
+    const auto fallbackOrder =
+        studio::windowsFallbackDeviceTypeOrder(windowsFallbackTypes);
+    expect(fallbackOrder.size() == 3
+               && fallbackOrder[0] == "Windows Audio"
+               && fallbackOrder[1] == "DirectSound"
+               && fallbackOrder[2] == "Windows Audio (Exclusive Mode)",
+           "Windows fallback tries Windows Audio first, skips ASIO and "
+           "input-only types, and keeps output-only backends for playback.");
+    expect(studio::windowsFallbackDeviceTypeOrder(
+               { { "ASIO", true, true } })
+               .isEmpty(),
+           "Windows fallback never retries ASIO.");
+
+    juce::BigInteger firstInputOnly;
+    firstInputOnly.setBit(0);
+    const auto guitarInput =
+        studio::inputChannelsIncluding(firstInputOnly, 2, 1, 1);
+    expect(guitarInput.has_value()
+               && (*guitarInput)[0]
+               && (*guitarInput)[1]
+               && guitarInput->countNumberOfSetBits() == 2,
+           "Selecting input 2 enables it while keeping active inputs.");
+    expect(!studio::inputChannelsIncluding(firstInputOnly, 2, 1, 2)
+                .has_value()
+               && !studio::inputChannelsIncluding(firstInputOnly, 2, -1, 1)
+                       .has_value()
+               && !studio::inputChannelsIncluding(firstInputOnly, 0, 0, 1)
+                       .has_value(),
+           "Inputs outside the device channel range are rejected.");
+
     juce::BigInteger sparseChannels;
     sparseChannels.setBit(0);
     sparseChannels.setBit(2);
