@@ -1330,6 +1330,11 @@ MainComponent::MainComponent(
         selectTrack(trackId);
         changeSelectedTrackState([](auto& state) { state.armed = !state.armed; });
     };
+    timeline.onTrackMonitor = [this](const auto& trackId)
+    {
+        selectTrack(trackId);
+        changeSelectedTrackState([](auto& state) { state.inputMonitoring = !state.inputMonitoring; });
+    };
     timeline.onInputMenuRequested = [this](
         const auto& trackId,
         auto targetArea)
@@ -1645,6 +1650,11 @@ MainComponent::MainComponent(
     {
         if (timeline.onTrackArm)
             timeline.onTrackArm(trackId);
+    };
+    mixer->onTrackMonitor = [this](const auto& trackId)
+    {
+        if (timeline.onTrackMonitor)
+            timeline.onTrackMonitor(trackId);
     };
     mixer->onInputMenuRequested = [this](
         const auto& trackId,
@@ -5727,11 +5737,24 @@ void MainComponent::togglePlayback()
     if (audioEngine.pluginRuntimeTransitionPending())
     {
         playAfterRuntimeTransition = true;
+        lastTransportStartWasRecording = false;
         setStatus("Waiting for sandboxed plugins to become ready.", true);
         return;
     }
 
+    lastTransportStartWasRecording = false;
     audioEngine.play();
+}
+
+void MainComponent::toggleTransportShortcut()
+{
+    if (hasActiveRecordingTargets() || audioEngine.isPlaying() || recordingFinalizationInProgress
+        || !lastTransportStartWasRecording)
+    {
+        togglePlayback();
+        return;
+    }
+    toggleRecording();
 }
 
 void MainComponent::toggleRecording()
@@ -5748,6 +5771,7 @@ void MainComponent::toggleRecording()
         return;
     }
 
+    lastTransportStartWasRecording = true;
     if (midiEditor.isShowingDrumPads())
     {
         const auto* track = project.findTrack(selectedTrackId);
@@ -6713,9 +6737,7 @@ void MainComponent::addPluginToSelectedTrack(const PluginCatalogEntry& entry,
     insert.fileOrIdentifier = entry.fileOrIdentifier;
     insert.bundledDevice = entry.bundledDevice;
     insert.araCapable = entry.araCapable;
-    insert.bridgeMode = entry.bundledDevice
-        ? PluginBridgeMode::trustedInProcess
-        : PluginBridgeMode::sandboxed;
+    insert.bridgeMode = defaultInsertBridgeMode();
 
     if (replacementInsertId.isNotEmpty())
     {
@@ -6740,7 +6762,7 @@ void MainComponent::addPluginToSelectedTrack(const PluginCatalogEntry& entry,
             entry.name
             + (entry.bundledDevice
                    ? " added as a bundled insert."
-                   : " added as a sandboxed insert model."));
+                   : " added in-process. Double-click it to open its editor."));
         inspectorViewport.setViewPosition(
             0,
             juce::jmax(0, insertPanel->getY() - 16));

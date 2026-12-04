@@ -346,8 +346,11 @@ void drumPerformanceKeyboard()
     };
     pads.setContext("synthetic-drums", &clip, map);
     pads.setSize(760, 294);
+    expect(pads.isKeyboardEnabled(),
+           "Keyboard pad playing is on by default once a drum clip is selected.");
+    pads.setKeyboardEnabled(false);
     expect(!pads.keyPressed(juce::KeyPress('Z')) && messages.empty(),
-           "Drum keys do not intercept normal editing until keyboard mode is enabled.");
+           "Drum keys do not intercept normal editing while keyboard mode is off.");
     pads.setKeyboardEnabled(true);
     expect(pads.keyPressed(juce::KeyPress('Z'))
                && pads.keyPressed(juce::KeyPress('Z'))
@@ -386,8 +389,8 @@ void drumPerformanceKeyboard()
     expect(messages.size() == 2
                && messages.back().isNoteOff()
                && destinations.back() == "synthetic-drums"
-               && !pads.isKeyboardEnabled(),
-           "Changing tracks releases notes to their original track and disables keyboard capture.");
+               && pads.isKeyboardEnabled(),
+           "Changing tracks releases notes to their original track and keeps the keyboard toggle on.");
     pads.setKeyboardEnabled(true);
     pads.keyPressed(juce::KeyPress('B'));
     pads.keyPressed(juce::KeyPress(juce::KeyPress::escapeKey));
@@ -1069,9 +1072,8 @@ void drumGeometryView()
                && juce::JSON::toString(project.toVar(), false) == before,
            "Geometry replaces the pad surface without changing MIDI notes, mappings, or instrument state.");
     expect(messages.size() == 2 && messages.front().isNoteOn()
-               && messages.back().isNoteOff()
-               && !editor.drumPerformance().isKeyboardEnabled(),
-           "Switching from drum pads to Geometry releases held MIDI notes and disables performance capture.");
+               && messages.back().isNoteOff(),
+           "Switching from drum pads to Geometry releases held MIDI notes.");
 
     editor.keyPressed(juce::KeyPress(juce::KeyPress::returnKey));
     editor.keyPressed(juce::KeyPress(juce::KeyPress::deleteKey));

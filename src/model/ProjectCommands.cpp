@@ -1215,6 +1215,9 @@ bool AddRecordingTakeCommand::perform(Project& project, juce::String& error)
                 parentActiveTakeStates.emplace_back(
                     track.parentTrackId,
                     project.findTrack(track.parentTrackId)->activeTakeTrackId);
+                parentCompStates.emplace_back(
+                    track.parentTrackId,
+                    project.findTrack(track.parentTrackId)->compRegions);
             }
         }
         capturedOriginal = true;
@@ -1259,6 +1262,50 @@ bool AddRecordingTakeCommand::perform(Project& project, juce::String& error)
                 parent->activeTakeTrackId = newest->id;
         }
 
+    for (const auto& [parentId, previousComp] : parentCompStates)
+    {
+        auto* parent = project.findTrack(parentId);
+        if (parent == nullptr)
+            continue;
+        parent->compRegions = previousComp;
+        const auto previousActiveTake = std::find_if(
+            parentActiveTakeStates.cbegin(),
+            parentActiveTakeStates.cend(),
+            [&parentId](const auto& state) { return state.first == parentId; });
+        if (parent->compRegions.empty() && previousActiveTake != parentActiveTakeStates.cend())
+        {
+            if (const auto* previousTake = project.findTrack(previousActiveTake->second);
+                previousTake != nullptr && previousTake->parentTrackId == parentId)
+            {
+                for (const auto& clip : previousTake->clips)
+                {
+                    CompRegion region;
+                    region.sourceTrackId = previousTake->id;
+                    region.startSeconds = clip.startSeconds;
+                    region.durationSeconds = clip.durationSeconds;
+                    parent->compRegions = replaceCompRegion(parent->compRegions, std::move(region));
+                }
+            }
+        }
+
+        std::vector<const Track*> newTakes;
+        for (const auto& track : tracks)
+            if (track.parentTrackId == parentId)
+                newTakes.push_back(&track);
+        std::stable_sort(newTakes.begin(), newTakes.end(),
+                         [](const auto* left, const auto* right)
+                         { return left->versionNumber < right->versionNumber; });
+        for (const auto* take : newTakes)
+        {
+            const auto& clip = take->clips.front();
+            CompRegion region;
+            region.sourceTrackId = take->id;
+            region.startSeconds = clip.startSeconds;
+            region.durationSeconds = clip.durationSeconds;
+            parent->compRegions = replaceCompRegion(parent->compRegions, std::move(region));
+        }
+    }
+
     return true;
 }
 
@@ -1285,6 +1332,9 @@ void AddRecordingTakeCommand::undo(Project& project)
          parentActiveTakeStates)
         if (auto* parent = project.findTrack(parentId))
             parent->activeTakeTrackId = activeTakeId;
+    for (const auto& [parentId, comp] : parentCompStates)
+        if (auto* parent = project.findTrack(parentId))
+            parent->compRegions = comp;
 }
 
 MoveClipCommand::MoveClipCommand(juce::String clipToMove,

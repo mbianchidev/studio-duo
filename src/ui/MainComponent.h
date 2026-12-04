@@ -228,6 +228,7 @@ private:
                             const juce::String& trackId = {});
     void togglePlayback();
     void toggleRecording();
+    void toggleTransportShortcut();
     void stopTransportAndRecording();
     void finishRecording();
     void completeRecording(std::vector<ActiveRecordingTarget> targets,
@@ -459,6 +460,7 @@ private:
     bool statusIsError = false;
     bool recordingFinalizationInProgress = false;
     bool playAfterRuntimeTransition = false;
+    bool lastTransportStartWasRecording = false;
     bool updatingInputControls = false;
     bool updatingOutputControls = false;
     bool updatingTrackName = false;

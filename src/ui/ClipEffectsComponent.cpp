@@ -1,4 +1,5 @@
 #include "ClipEffectsComponent.h"
+#include "plugin_host/PluginIsolationPolicy.h"
 
 #include "PluginParameterPanel.h"
 #include "StudioTheme.h"
@@ -243,7 +244,7 @@ void ClipEffectsComponent::choosePlugin(juce::String container, juce::String rep
         insert.architecture = entry.architecture;
         insert.fileOrIdentifier = entry.fileOrIdentifier;
         insert.bundledDevice = entry.bundledDevice;
-        insert.bridgeMode = entry.bundledDevice ? PluginBridgeMode::trustedInProcess : PluginBridgeMode::sandboxed;
+        insert.bridgeMode = defaultInsertBridgeMode();
         insert.containerId = container;
         auto chain = safe->effectsProject.tracks.front().inserts;
         if (replacement.isNotEmpty())

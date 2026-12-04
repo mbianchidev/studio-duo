@@ -929,6 +929,8 @@ void namedProductionControls()
 
 void isolationConsentPolicy()
 {
+    static_assert(studio::defaultInsertBridgeMode() == studio::PluginBridgeMode::trustedInProcess,
+                  "New inserts default to trusted in-process hosting so their editors open directly.");
     studio::PluginInsert insert;
     expect(!studio::requiresReducedIsolationConsent(insert, studio::PluginBridgeMode::sandboxed)
                && studio::requiresReducedIsolationConsent(insert, studio::PluginBridgeMode::trustedInProcess)
@@ -1192,7 +1194,7 @@ void keyboardAccessibilityTests()
         project.tracks.front().versionsCollapsed = false;
         timeline.setProject(&project);
     };
-    expect(activateMenuAction(timeline.keyboardContextMenuForTesting(), "Expand versions")
+    expect(activateMenuAction(timeline.keyboardContextMenuForTesting(), "Expand takes")
                && !project.tracks.front().versionsCollapsed,
            "The actual keyboard context menu expands take lanes without a mouse.");
     studio::AudioClip takeClip;

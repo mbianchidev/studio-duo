@@ -252,6 +252,8 @@ private:
     std::vector<std::pair<juce::String, bool>> parentCollapseStates;
     std::vector<std::pair<juce::String, juce::String>>
         parentActiveTakeStates;
+    std::vector<std::pair<juce::String, std::vector<CompRegion>>>
+        parentCompStates;
     bool capturedOriginal = false;
 };
 

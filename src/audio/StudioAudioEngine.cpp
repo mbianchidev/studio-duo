@@ -754,7 +754,8 @@ juce::Result StudioAudioEngine::updateProjectInternal(
             [&project](const auto& track)
             {
                 return track.type == TrackType::audio
-                    && track.inputMonitoring && project.isTrackActive(track.id);
+                    && (track.inputMonitoring || track.armed)
+                    && project.isTrackActive(track.id);
             }),
         std::memory_order_release);
     midiInputEnabled.store(
@@ -3890,6 +3891,10 @@ std::optional<StudioAudioEngine::RenderSnapshot> StudioAudioEngine::buildSnapsho
         renderTrack.inputMonitoring =
             parent.type == TrackType::audio
             && parent.inputMonitoring && project.isTrackActive(parent.id);
+        renderTrack.inputMetering =
+            parent.type == TrackType::audio
+            && (parent.inputMonitoring || parent.armed)
+            && project.isTrackActive(parent.id);
         renderTrack.inputChannel = parent.inputChannel;
         renderTrack.inputChannels = parent.stereoInput ? 2 : 1;
         renderTrack.meterIndex = meterSlotFor(parent.id);
@@ -8605,7 +8610,9 @@ void StudioAudioEngine::audioDeviceIOCallbackWithContext(const float* const* inp
                 if (!track.processing)
                     continue;
 
-                if (track.inputMonitoring)
+                auto inputPeakLeft = 0.0f;
+                auto inputPeakRight = 0.0f;
+                if (track.inputMetering)
                 {
                     const auto* monitorLeft =
                         track.inputChannel < numInputChannels
@@ -8619,13 +8626,25 @@ void StudioAudioEngine::audioDeviceIOCallbackWithContext(const float* const* inp
                         : monitorLeft;
                     if (monitorLeft != nullptr)
                     {
+                        const auto range = juce::FloatVectorOperations::findMinAndMax(
+                            monitorLeft + outputOffset, samplesThisBlock);
+                        inputPeakLeft = std::max(range.getEnd(), -range.getStart());
+                    }
+                    if (monitorRight != nullptr)
+                    {
+                        const auto range = juce::FloatVectorOperations::findMinAndMax(
+                            monitorRight + outputOffset, samplesThisBlock);
+                        inputPeakRight = std::max(range.getEnd(), -range.getStart());
+                    }
+                    if (track.inputMonitoring && monitorLeft != nullptr)
+                    {
                         track.processingBuffer.addFrom(
                             0,
                             0,
                             monitorLeft + outputOffset,
                             samplesThisBlock);
                     }
-                    if (monitorRight != nullptr)
+                    if (track.inputMonitoring && monitorRight != nullptr)
                     {
                         track.processingBuffer.addFrom(
                             1,
@@ -8742,9 +8761,9 @@ void StudioAudioEngine::audioDeviceIOCallbackWithContext(const float* const* inp
                     }
                     else
                     {
-                        meter.preFaderLeft.store(left,
+                        meter.preFaderLeft.store(std::max(left, inputPeakLeft),
                                                  std::memory_order_relaxed);
-                        meter.preFaderRight.store(right,
+                        meter.preFaderRight.store(std::max(right, inputPeakRight),
                                                   std::memory_order_relaxed);
                     }
                 };

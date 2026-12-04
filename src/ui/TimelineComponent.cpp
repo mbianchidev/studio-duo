@@ -24,6 +24,10 @@ constexpr int trackArmX = 76;
 constexpr int trackVolumeIconX = 105;
 constexpr int trackVolumeStartX = 120;
 constexpr int trackVolumeEndX = 164;
+constexpr int trackInputX = 104;
+constexpr int trackInputWidth = 42;
+constexpr int trackMonitorX = 150;
+constexpr int trackMonitorSize = 18;
 
 float waveformAmplitude(const AudioClip& clip, double sourceSeconds) noexcept
 {
@@ -1109,9 +1113,10 @@ void TimelineComponent::paint(juce::Graphics& graphics)
             StudioIcon::solo,
             track.solo,
             juce::Colour(StudioColours::green));
-        if (track.type == TrackType::audio
-            || track.type == TrackType::instrument
-            || track.type == TrackType::midi)
+        if (!childTrack
+            && (track.type == TrackType::audio
+                || track.type == TrackType::instrument
+                || track.type == TrackType::midi))
         {
             drawControl(
                 trackArmX,
@@ -1134,14 +1139,16 @@ void TimelineComponent::paint(juce::Graphics& graphics)
                 ? "TO " + output->name.substring(0, 5).toUpperCase()
                 : "NO OUT";
         }
+        if (childTrack)
+            routingLabel = "TAKE";
         if (track.automationArmed)
             routingLabel << " A";
-        if (track.type == TrackType::audio)
+        if (track.type == TrackType::audio && !childTrack)
         {
             const juce::Rectangle<float> inputBounds(
-                104.0f,
+                static_cast<float>(trackInputX),
                 static_cast<float>(y + 29),
-                64.0f,
+                static_cast<float>(trackInputWidth),
                 18.0f);
             graphics.setColour(
                 juce::Colour(StudioColours::raised));
@@ -1158,11 +1165,13 @@ void TimelineComponent::paint(juce::Graphics& graphics)
                 juce::Colour(StudioColours::text));
             graphics.setFont(
                 juce::Font(juce::FontOptions(8.5f)));
-            graphics.drawText(
+            graphics.drawFittedText(
                 routingLabel,
                 inputBounds.toNearestInt()
-                    .withTrimmedRight(14),
-                juce::Justification::centred);
+                    .withTrimmedRight(12),
+                juce::Justification::centred,
+                1,
+                0.7f);
             juce::Path chevron;
             chevron.startNewSubPath(
                 inputBounds.getRight() - 11.0f,
@@ -1176,6 +1185,23 @@ void TimelineComponent::paint(juce::Graphics& graphics)
             graphics.strokePath(
                 chevron,
                 juce::PathStrokeType(1.2f));
+
+            const juce::Rectangle<float> monitorBounds(
+                static_cast<float>(trackMonitorX),
+                static_cast<float>(y + 29),
+                static_cast<float>(trackMonitorSize),
+                static_cast<float>(trackMonitorSize));
+            graphics.setColour(track.inputMonitoring
+                                   ? juce::Colour(StudioColours::green)
+                                   : juce::Colour(StudioColours::raised));
+            graphics.fillRoundedRectangle(monitorBounds, 3.0f);
+            drawStudioIcon(
+                graphics,
+                StudioIcon::volume,
+                monitorBounds.reduced(3.5f),
+                track.inputMonitoring ? juce::Colours::white
+                                      : juce::Colour(StudioColours::secondaryText),
+                1.2f);
         }
         else
         {
@@ -2039,11 +2065,24 @@ void TimelineComponent::mouseDown(const juce::MouseEvent& event)
                 onToggleTrackVersions(track.id);
                 return;
             }
+            const auto takeLane = track.parentTrackId.isNotEmpty();
             if (track.type == TrackType::audio
+                && !takeLane
                 && localY >= 29
                 && localY <= 47
-                && x >= 104
-                && x <= 168
+                && x >= trackMonitorX
+                && x <= trackMonitorX + trackMonitorSize
+                && onTrackMonitor)
+            {
+                onTrackMonitor(track.id);
+                return;
+            }
+            if (track.type == TrackType::audio
+                && !takeLane
+                && localY >= 29
+                && localY <= 47
+                && x >= trackInputX
+                && x <= trackInputX + trackInputWidth
                 && onInputMenuRequested)
             {
                 selectedTrackId = track.id;
@@ -2051,9 +2090,9 @@ void TimelineComponent::mouseDown(const juce::MouseEvent& event)
                 if (onTrackSelected)
                     onTrackSelected(track.id);
                 const juce::Rectangle<int> inputBounds(
-                    viewportPositionX + 104,
+                    viewportPositionX + trackInputX,
                     static_cast<int>(trackY(track.id)) + 29,
-                    64,
+                    trackInputWidth,
                     18);
                 onInputMenuRequested(
                     track.id,
@@ -2078,6 +2117,7 @@ void TimelineComponent::mouseDown(const juce::MouseEvent& event)
                          && x
                              < trackArmX
                                  + trackControlSize
+                         && !takeLane
                          && (track.type == TrackType::audio
                              || track.type
                                  == TrackType::instrument
@@ -2978,8 +3018,8 @@ juce::PopupMenu TimelineComponent::createContextMenu(juce::Point<float> position
         if (hasVersions)
         {
             juce::PopupMenu::Item collapse(clickedTrack->versionsCollapsed
-                                                ? "Expand versions"
-                                                : "Collapse versions");
+                                                ? "Expand takes"
+                                                : "Collapse takes");
             collapse.action = [this, trackId]
             {
                 if (onToggleTrackVersions)
