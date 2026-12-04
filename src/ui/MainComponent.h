@@ -319,6 +319,8 @@ private:
     void selectClip(const juce::String& trackId, const juce::String& clipId);
     void updateInspector();
     void refreshInputControls();
+    [[nodiscard]] juce::Result ensureInputChannelsActive(int firstChannel, int channelCount);
+    void ensureTrackInputsActive();
     void showTrackInputMenu(const juce::String& trackId,
                             juce::Rectangle<int> targetScreenArea);
     void refreshOutputControls();

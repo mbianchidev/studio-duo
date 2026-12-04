@@ -5869,6 +5869,18 @@ void MainComponent::toggleRecording()
         targets.push_back(std::move(target));
     }
 
+    for (const auto& request : requests)
+    {
+        if (const auto enabled = ensureInputChannelsActive(
+                request.firstInputChannel,
+                request.channels);
+            enabled.failed())
+        {
+            showError("Recording unavailable", enabled.getErrorMessage());
+            return;
+        }
+    }
+
     activeRecordingPlan = project.recordingPlan(audioEngine.positionSeconds());
     recordingStartSeconds = activeRecordingPlan.captureStartSeconds;
     const auto result = audioEngine.startRecording(
@@ -9186,6 +9198,54 @@ void MainComponent::refreshOutputControls()
     updatingOutputControls = false;
 }
 
+juce::Result MainComponent::ensureInputChannelsActive(
+    int firstChannel, int channelCount)
+{
+    auto* device = currentAudioDevice();
+    if (device == nullptr || deviceManager == nullptr)
+        return juce::Result::fail("No audio device is open. Open Settings to select one.");
+    const auto active = device->getActiveInputChannels();
+    auto allActive = true;
+    for (auto channel = firstChannel; channel < firstChannel + channelCount; ++channel)
+        allActive = allActive && channel >= 0 && active[channel];
+    if (allActive)
+        return juce::Result::ok();
+    const auto result = deviceManager->enableInputChannels(firstChannel, channelCount);
+    if (result.failed())
+        return result;
+    if (!preserveStartupAudioSetup)
+        if (const auto saveResult = deviceManager->saveCurrentSetup(); saveResult.failed())
+            logError("audio.settings", saveResult.getErrorMessage());
+    setStatus("Enabled audio input " + juce::String(firstChannel + 1)
+                  + (channelCount > 1 ? "-" + juce::String(firstChannel + channelCount) : juce::String())
+                  + " on " + deviceManager->getCurrentAudioDevice()->getName() + ".");
+    return result;
+}
+
+void MainComponent::ensureTrackInputsActive()
+{
+    if (currentAudioDevice() == nullptr || audioEngine.isRecording())
+        return;
+    const auto available = currentAudioDevice()->getInputChannelNames().size();
+    for (const auto& track : project.tracks)
+    {
+        if (track.type != TrackType::audio
+            || !(track.armed || track.inputMonitoring)
+            || !project.isTrackActive(track.id)
+            || track.inputChannel < 0
+            || track.inputChannel >= available)
+            continue;
+        const auto channels = track.stereoInput && track.inputChannel + 1 < available ? 2 : 1;
+        if (const auto result = ensureInputChannelsActive(track.inputChannel, channels);
+            result.failed())
+        {
+            logError("audio.device", result.getErrorMessage());
+            setStatus(result.getErrorMessage(), true);
+            return;
+        }
+    }
+}
+
 void MainComponent::refreshInputControls()
 {
     const auto selectedIndex = inputSelector.getSelectedItemIndex();
@@ -11475,6 +11535,7 @@ void MainComponent::projectChanged(bool writeRecovery, bool markDirty)
     updateTimelineSize();
     updateReducedIsolationMarker();
 
+    ensureTrackInputsActive();
     if (const auto result = audioEngine.updateProject(project,
                                                       pluginRuntimeRequests()); result.failed())
         setStatus(result.getErrorMessage(), true);
