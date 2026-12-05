@@ -199,7 +199,7 @@ bool MainComponent::executeWorkspaceCommand(juce::CommandID id)
         case Command::exportSpectrumGif: beginExportSpectrumGif(); break;
         case Command::undo: undo(); break;
         case Command::redo: redo(); break;
-        case Command::playPause: togglePlayback(); break;
+        case Command::playPause: toggleTransportShortcut(); break;
         case Command::stop: stopTransportAndRecording(); break;
         case Command::record: toggleRecording(); break;
         case Command::focusTimeline: timeline.grabKeyboardFocus(); break;

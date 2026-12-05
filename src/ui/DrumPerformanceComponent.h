@@ -71,6 +71,8 @@ private:
     void selectPad(std::size_t pad);
     void pressPad(std::size_t pad, bool keyboard, int velocity);
     void releasePad(std::size_t pad, bool keyboard);
+    void suspendKeyboard();
+    void refreshKeyboardButton();
     bool send(const juce::MidiMessage& message);
     juce::Result changeBinding(std::size_t pad, DrumPadBinding binding);
     void showFailure(const juce::Result& result);
@@ -87,10 +89,11 @@ private:
     std::size_t selectedPad = 8;
     int soundPresetIndex = -1;
     bool keyboardEnabled = false;
+    bool keyboardPreferred = true;
     bool learningKey = false;
     bool auditionActive = false;
 
-    juce::TextButton keyboardButton { "KEYBOARD OFF" };
+    juce::TextButton keyboardButton { "KEYS OFF" };
     juce::TextButton tuneKitButton { "TUNE KIT" };
     juce::TextButton playButton { "PLAY" };
     juce::TextButton recordButton { "RECORD" };

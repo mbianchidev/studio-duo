@@ -28,7 +28,7 @@ DAWproject exchange, and Phase 5 mastering and release workflows.
 - Hardware reamp routing, calibration, polarity, and fine alignment
 - Plugin tone paths that reference the original DI media
 - Sandboxed VST3, Audio Unit, and CLAP discovery and processing
-- Explicit ARA 2 compatibility and trusted in-process modes with recovery
+- Trusted in-process hosting by default, with opt-in sandboxing, ARA 2 and recovery
   warnings and safe-disabled reopening
 - Persistent plugin state, compatibility records, missing-plugin replacement,
   latency metadata, crash/timeout diagnostics, and per-insert reload
@@ -84,7 +84,7 @@ DAWproject exchange, and Phase 5 mastering and release workflows.
 
 | Action | Shortcut |
 | --- | --- |
-| Play or pause | `Space` |
+| Play or pause; after a recording, start the next take | `Space` |
 | Save | `Command/Ctrl+S` |
 | Save As to a new package | `Command/Ctrl+Shift+S`, or Shift-click Save |
 | Focus the timeline | `F6` |
@@ -118,7 +118,7 @@ DAWproject exchange, and Phase 5 mastering and release workflows.
 | Piano-roll note resize | `Shift+Left/Right` |
 | Edit selected MIDI lane | `Alt+Up/Down` |
 | Clear MIDI note selection and return to entry-cursor navigation | `Escape` in the MIDI grid |
-| Play drum pads, with Keyboard enabled | `Q W E R`, `A S D F`, `Z X C V` by default |
+| Play drum pads, with KEYS ON (default) | `Q W E R`, `A S D F`, `Z X C V` by default |
 | Accent a drum-pad hit | Hold `Shift` with a pad key |
 | Leave drum keyboard/binding mode | `Escape` |
 | Select all notes | `Command/Ctrl+A` while the editor is focused |
@@ -240,7 +240,7 @@ choose clip-relative start/end times and an effects tail from 0 to 30 seconds.
 avoids abrupt wet/dry changes; the tail mixes over following dry audio and can
 extend the clip. Existing stretch, polarity, reversal, gain and fades are baked
 once, and the track's insert chain stays unchanged. Third-party clip effects
-use sandboxed processing; bundled DSP runs in-process.
+run in-process by default, like bundled DSP.
 
 **Bounce selected clips to new track** prints their combined time range,
 including silence between clips, and keeps the original clips muted.
@@ -426,9 +426,14 @@ aliasing the source family.
 ## Record and manage takes
 
 Each timeline track header has speaker-mute, headphones-solo, and record-circle
-controls, a compact horizontal dB fader, and an input dropdown for audio tracks.
-The same input dropdown appears on mixer strips, so microphone, guitar, or other
-active-device channels can be assigned without opening the inspector.
+controls, a compact horizontal dB fader, and, for audio tracks, an input
+dropdown and a speaker **monitor** toggle (green when on). The same input
+dropdown and monitor toggle appear on mixer strips, so microphone, guitar, or
+other active-device channels can be assigned and heard without opening the
+inspector. Monitoring passes the live input through the track's inserts, so a
+guitar DI is heard through its amp. Armed or monitored tracks meter their live
+input even while monitoring is off, so you can check the signal before
+recording.
 **Start Recording** (circle icon)
 captures every armed audio parent into a separate, sample-aligned WAV. If no
 track is armed, the selected audio track becomes the single recording target.
@@ -440,20 +445,27 @@ before its clip is added; the inspector identifies the saved filename and the
 status bar reports completion. The playhead stays at the recording stop
 position.
 
-Each completed pass creates grouped `v1`, `v2`, `v3`, and later child tracks
-below the recorded parent. The whole multitrack pass is one undoable command.
-Version tracks retain ordinary mute, solo, arm, split, trim, move, and delete
-behavior. Recording preserves whether each parent's take lanes were open or
-collapsed before capture. A collapsed parent plays the active take; an expanded
-parent keeps every unmuted take lane visible and audible for layering and
-comparison. Parent inserts are inherited by every take and are shown as
+Each completed pass creates grouped `v1`, `v2`, `v3`, and later take lanes
+below the recorded parent, labelled **TAKE** rather than as tracks. The whole
+multitrack pass is one undoable command. Take lanes keep mute, solo, split,
+trim, move, and delete; they have no input, arm, or monitor controls of their
+own. Recording preserves whether each parent's take lanes were open or
+collapsed before capture. A collapsed parent plays the newest take for each
+section: every new take replaces only the range it recorded in the parent comp.
+For example, recording A to C as `v1` and then B to C as `v2` plays `v1` from A
+to B and `v2` from B to C. An expanded parent keeps every unmuted take lane
+visible and audible for layering and comparison. Parent inserts are inherited by every take and are shown as
 inherited in the take inspector and mixer insert list.
 
 Loop recording writes one continuous synchronized WAV per armed parent and
 creates one version lane per loop pass. Right-click a take clip to choose its
 lane as the active playlist or assign its edited range to the parent comp. New
 comp selections replace only overlapping regions. **Clear parent comp** returns
-playback to the active playlist.
+playback to the active playlist; the next recording rebuilds the comp from it.
+
+`Space` stops a running recording. Pressing `Space` again starts the next take
+with the same count-in, punch, and loop settings; after ordinary playback it
+plays/pauses as usual.
 
 ## Configure transport and linked editing
 
@@ -836,7 +848,10 @@ parameter automation. Cymbals have no heads to tune: their MIDI articulations,
 foot control, and chokes remain separate. **TUNE KIT** is disabled for other
 instruments; use their own editors. `Escape` closes the tuning popup.
 
-Enable **KEYBOARD** to play the displayed bindings. The default layout is
+The **KEYS ON / KEYS OFF** toggle (green when on) is on by default, so the
+displayed bindings play as soon as a drum clip is selected and the pad panel has
+focus. Arm the track to play it from a MIDI controller; **RECORD** captures a
+take. The default layout is
 `Q W E R / A S D F / Z X C V`; simultaneous keys play together, and holding a
 key does not repeatedly retrigger it. Hold `Shift` for a full-velocity accent.
 Choose a pad and **BIND KEY** to assign an unused letter or number. Sound and
@@ -845,8 +860,8 @@ save/reopen, copying, and duplication.
 
 Keyboard playing is scoped to the pad surface and pad buttons, not text
 fields or sound selectors. `Space` still plays/pauses, and `Command/Ctrl`
-shortcuts remain available. `Escape`, leaving the panel, hiding it, or changing
-clips releases held notes and exits keyboard mode. Buttons and selectors also
+shortcuts remain available. Leaving the panel, hiding it, or changing clips
+releases held notes and keeps the toggle on; `Escape` turns **KEYS** off. Buttons and selectors also
 work through normal keyboard focus; `Enter` auditions a focused pad.
 
 Use **PLAY** to practice against other tracks and **CLICK** to toggle the
@@ -992,18 +1007,21 @@ Default and custom paths are normalized and deduplicated before each scan.
 Missing, unreadable, or invalid custom folders are skipped and identified in
 the processor-catalog status while the remaining locations continue scanning.
 
-Ready external inserts process playback in sandbox workers. Double-click an
-insert to open its plugin editor in the worker process; plugins without a native
-editor receive an isolated generic editor. Right-click an insert to open the
+New external inserts use **Trusted in-process** hosting by default, so their
+native editors and DSP behave as in other hosts. Double-click an insert in the
+rack (or click it on a mixer strip) to open its plugin editor; plugins without a
+native editor receive a generic editor. Right-click an insert to open the
 generic parameter editor or choose sandboxed, trusted in-process, or advertised
-ARA 2 mode.
+ARA 2 mode. Inserts saved by earlier versions keep their stored mode.
 
 Moving the playhead resets existing plugin processors and queued bridge audio
 in place. Sandboxed workers remain running and ready instead of being rebuilt.
 
-Third-party **Trusted in-process** and **ARA 2** activation both require a saved
-project and explicit consent. The warning explains that a plugin crash or hang
-can close or freeze Studio Duo: these modes do not provide sandbox containment.
+Switching an existing sandboxed third-party insert to **Trusted in-process**, or
+enabling **ARA 2**, requires a saved project and explicit consent. The warning
+explains that a plugin crash or hang can close or freeze Studio Duo: these
+modes do not provide sandbox containment. Choose **Sandboxed DSP** for a plugin
+you do not trust; it then runs in a separate worker process.
 After confirmation, Studio Duo writes a recovery point before changing the mode;
 if writing fails, the mode is not changed. Switching between reduced-isolation
 modes requires fresh consent. Cancel retains the previous mode.

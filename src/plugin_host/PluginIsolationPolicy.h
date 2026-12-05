@@ -4,6 +4,11 @@
 
 namespace studio
 {
+inline constexpr PluginBridgeMode defaultInsertBridgeMode() noexcept
+{
+    return PluginBridgeMode::trustedInProcess;
+}
+
 inline bool requiresReducedIsolationConsent(
     const PluginInsert& insert, PluginBridgeMode requestedMode) noexcept
 {

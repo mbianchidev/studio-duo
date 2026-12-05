@@ -124,6 +124,8 @@ private:
         float resonance = 0.0f;
         float wireLevel = 1.0f;
         float wireDecay = 1.0f;
+        float transient = 0.0f;
+        float transientDecay = 0.0f;
         std::uint32_t noiseState = 1;
         std::uint64_t ordinal = 0;
     };

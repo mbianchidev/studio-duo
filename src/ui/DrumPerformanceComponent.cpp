@@ -61,7 +61,12 @@ DrumPerformanceComponent::DrumPerformanceComponent()
         addAndMakeVisible(*component);
 
     keyboardButton.setClickingTogglesState(true);
-    keyboardButton.setTooltip("Play pad keys while this panel has focus. Escape switches keyboard mode off.");
+    keyboardButton.setComponentID("drum-keyboard-toggle");
+    keyboardButton.setTitle("Computer keyboard plays pads");
+    keyboardButton.setTooltip("Toggle: when on, the letter keys shown on each pad play it while this panel has focus. "
+                              "Escape turns it off.");
+    keyboardButton.setColour(juce::TextButton::buttonOnColourId, juce::Colour(StudioColours::green));
+    keyboardButton.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
     keyboardButton.onClick = [this]
     {
         setKeyboardEnabled(keyboardButton.getToggleState());
@@ -185,10 +190,8 @@ void DrumPerformanceComponent::setContext(
         ? clip->drumPadBindings : defaultDrumPadBindings(map);
     if (selectedTrackId != trackId)
         setSoundPresetContext(-1);
-    if (selectedTrackId != trackId || selectedClipId != clipId)
-        setKeyboardEnabled(false);
-    else if (bindings != nextBindings)
-        releaseAllNotes();
+    if (selectedTrackId != trackId || selectedClipId != clipId || bindings != nextBindings)
+        suspendKeyboard();
     selectedTrackId = trackId;
     selectedClipId = clipId;
     bindings = std::move(nextBindings);
@@ -219,6 +222,7 @@ void DrumPerformanceComponent::setContext(
     for (auto* child : getChildren())
         child->setEnabled(enabled);
     setSoundPresetContext(soundPresetIndex);
+    refreshKeyboardButton();
     refreshPads();
     refreshAuditionState();
 }
@@ -239,12 +243,28 @@ void DrumPerformanceComponent::setKeyboardEnabled(bool enabled)
 {
     if (!enabled)
         releaseAllNotes();
-    keyboardEnabled = enabled && selectedTrackId.isNotEmpty() && selectedClipId.isNotEmpty();
+    keyboardPreferred = enabled;
     learningKey = false;
-    keyboardButton.setToggleState(keyboardEnabled, juce::dontSendNotification);
-    keyboardButton.setButtonText(keyboardEnabled ? "KEYBOARD ON" : "KEYBOARD OFF");
+    refreshKeyboardButton();
     if (keyboardEnabled && isShowing())
         grabKeyboardFocus();
+}
+
+void DrumPerformanceComponent::suspendKeyboard()
+{
+    releaseAllNotes();
+    if (learningKey)
+    {
+        learningKey = false;
+        refreshHint();
+    }
+}
+
+void DrumPerformanceComponent::refreshKeyboardButton()
+{
+    keyboardEnabled = keyboardPreferred && selectedTrackId.isNotEmpty() && selectedClipId.isNotEmpty();
+    keyboardButton.setToggleState(keyboardEnabled, juce::dontSendNotification);
+    keyboardButton.setButtonText(keyboardEnabled ? "KEYS ON" : "KEYS OFF");
     refreshHint();
 }
 
@@ -429,16 +449,14 @@ void DrumPerformanceComponent::timerCallback()
     refreshAuditionState();
     if (!auditionActive)
     {
-        if (keyboardEnabled || learningKey
+        if (learningKey
+            || std::any_of(heldKeys.cbegin(), heldKeys.cend(), [](bool held) { return held; })
             || std::any_of(heldMouse.cbegin(), heldMouse.cend(), [](bool held) { return held; }))
-            setKeyboardEnabled(false);
+            suspendKeyboard();
         return;
     }
-    if (!hasKeyboardFocus(true))
-    {
-        if (keyboardEnabled || learningKey)
-            setKeyboardEnabled(false);
-    }
+    if (!hasKeyboardFocus(true) && learningKey)
+        suspendKeyboard();
     keyStateChanged(false);
     for (std::size_t index = 0; index < pads.size(); ++index)
         if (heldMouse[index] && !pads[index].isMouseButtonDown())
@@ -448,14 +466,14 @@ void DrumPerformanceComponent::timerCallback()
 void DrumPerformanceComponent::focusLost(FocusChangeType)
 {
     if (!hasKeyboardFocus(true))
-        setKeyboardEnabled(false);
+        suspendKeyboard();
     repaint();
 }
 
 void DrumPerformanceComponent::visibilityChanged()
 {
     if (!isShowing())
-        setKeyboardEnabled(false);
+        suspendKeyboard();
     refreshAuditionState();
 }
 
@@ -522,8 +540,9 @@ void DrumPerformanceComponent::refreshHint()
 {
     hintLabel.setText(
         learningKey ? "Press an unused letter or number for this pad. Escape cancels."
-        : keyboardEnabled ? "Pad keys play. Shift accents. Space plays/pauses. Escape exits keyboard mode."
-                          : "Click pads or enable Keyboard. Choose a sound on the right. Record adds an editable MIDI take.",
+        : keyboardEnabled ? "Keys ON: the letter on each pad plays it. Shift accents. Arm the track for MIDI input; "
+                            "Record captures a take. Escape turns keys off."
+                          : "Keys OFF: click pads, or switch KEYS ON to play them from the keyboard. Record captures a take.",
         juce::dontSendNotification);
 }
 

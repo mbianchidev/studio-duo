@@ -417,6 +417,55 @@ float drumFundamental(const juce::AudioBuffer<float>& audio)
         * 48000.0f / static_cast<float>(fftSize);
 }
 
+float drumBandEnergyFraction(const studio::DrumDeviceProcessor& drum,
+                             const juce::AudioBuffer<float>& audio,
+                             double lowHz,
+                             double highHz)
+{
+    constexpr auto fftOrder = 13;
+    constexpr auto fftSize = 1 << fftOrder;
+    juce::dsp::FFT transform(fftOrder);
+    std::vector<float> spectrum(static_cast<std::size_t>(fftSize) * 2, 0.0f);
+    const auto channel = outputChannel(drum, studio::DrumDeviceProcessor::mainOutput, 0);
+    for (int sample = 0; sample < fftSize; ++sample)
+        spectrum[static_cast<std::size_t>(sample)] = audio.getSample(channel, sample);
+    transform.performFrequencyOnlyForwardTransform(spectrum.data());
+    auto band = 0.0;
+    auto total = 0.0;
+    for (int bin = 1; bin < fftSize / 2; ++bin)
+    {
+        const auto magnitude = static_cast<double>(spectrum[static_cast<std::size_t>(bin)]);
+        const auto frequency = bin * 48000.0 / fftSize;
+        total += magnitude * magnitude;
+        if (frequency >= lowHz && frequency < highHz)
+            band += magnitude * magnitude;
+    }
+    return total > 0.0 ? static_cast<float>(band / total) : 0.0f;
+}
+
+void drumDefaultVoicesMatchInstruments()
+{
+    const auto& presets = studio::DrumDeviceProcessor::soundPresetNames();
+    for (int index = 0; index < presets.size(); ++index)
+    {
+        studio::DrumDeviceProcessor drum;
+        drum.prepareToPlay(48000.0, 24000);
+        setParameter(drum, "room", 0.0f);
+        drum.setCurrentProgram(index);
+        const auto kick = renderDrumHit(drum, 36);
+        const auto hat = renderDrumHit(drum, 42);
+        const auto kickBody = drumBandEnergyFraction(drum, kick, 40.0, 200.0);
+        const auto kickHigh = drumBandEnergyFraction(drum, kick, 2000.0, 24000.0);
+        const auto hatHigh = drumBandEnergyFraction(drum, hat, 2000.0, 24000.0);
+        expect(kickBody > 0.6f && kickHigh < 0.05f,
+               (presets[index] + ": the kick note is an audible low drum, not a noise burst (body "
+                + juce::String(kickBody, 3) + ", highs " + juce::String(kickHigh, 3) + ").").toRawUTF8());
+        expect(hatHigh > 0.8f,
+               (presets[index] + ": the closed hi-hat note is bright (highs "
+                + juce::String(hatHigh, 3) + ").").toRawUTF8());
+    }
+}
+
 void drumKitHeadPitchAndIsolation()
 {
     studio::DrumDeviceProcessor drum;
@@ -2080,6 +2129,7 @@ void bundledDeviceTests()
     registryMetadata();
     drumSoundPresetPrograms();
     drumKitTuningParameters();
+    drumDefaultVoicesMatchInstruments();
     drumKitHeadPitchAndIsolation();
     drumKitResonanceDampingAndWires();
     drumKitTuningState();

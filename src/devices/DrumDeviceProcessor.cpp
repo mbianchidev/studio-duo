@@ -11,6 +11,8 @@ namespace
 constexpr auto stateSchema = 3;
 constexpr auto hiHatFootController = 4;
 constexpr auto hiHatClosedThreshold = 0.85f;
+constexpr auto kickSweepStartRatio = 2.4f;
+constexpr auto kickClickSeconds = 0.004;
 constexpr auto voiceSilenceThreshold = 0.00003f;
 constexpr auto maximumVoiceLifetimeSeconds = 3.8;
 constexpr auto roomTailAllowanceSeconds = 0.2;
@@ -486,13 +488,21 @@ void DrumDeviceProcessor::startVoice(int note, float velocity) noexcept
     if (drum >= 0)
         voice.frequency *= std::pow(2.0f, batter / 12.0f);
     voice.targetFrequency = voice.frequency
-        * (hit.kind == VoiceKind::kick ? 0.48f : 0.94f);
+        * (hit.kind == VoiceKind::kick ? 1.0f : 0.94f);
     voice.frequencyTwo = voice.frequency
         * (hit.kind == VoiceKind::cymbal ? 1.4142f : 1.71f);
     if (drum >= 0)
     {
         voice.frequencyTwo = resonantFrequency;
         voice.resonance = std::abs(resonant) / 12.0f * 0.22f * (1.0f - damping);
+    }
+    if (hit.kind == VoiceKind::kick)
+    {
+        // Sweep down onto the fundamental so the body stays audible; the beater click is a short transient.
+        voice.frequency *= kickSweepStartRatio;
+        voice.transient = 1.0f;
+        voice.transientDecay = static_cast<float>(
+            std::exp(-1.0 / (kickClickSeconds * currentSampleRate)));
     }
     auto duration = hit.durationSeconds;
     if (hit.kind == VoiceKind::hat)
@@ -599,9 +609,10 @@ void DrumDeviceProcessor::renderSamples(
                 case VoiceKind::kick:
                 {
                     const auto click = brightNoise
-                        * voice.envelope
+                        * voice.transient
                         * voice.envelope
                         * voice.brightness;
+                    voice.transient *= voice.transientDecay;
                     value = std::sin(voice.phase) * voice.envelope
                         + click * 0.32f;
                     voice.frequency +=

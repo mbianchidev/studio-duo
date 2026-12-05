@@ -82,9 +82,9 @@ against FFmpeg and exercises atomic macOS update replacement without opening
 the desktop.
 
 - VST3 and CLAP are supported on both platforms; Audio Units are macOS-only.
-  VST2 is not enabled. Third-party **Trusted in-process** and **ARA 2** modes
-  require a saved project and explicit consent, and do not contain plugin
-  crashes or hangs.
+  VST2 is not enabled. New third-party inserts run **Trusted in-process** by
+  default and, like **ARA 2**, do not contain plugin crashes or hangs; choose
+  **Sandboxed DSP** per insert for crash isolation.
 - Direct Studio One `.song` import covers supported audio/mixer data, not
   private MIDI, automation, or processor state. Use DAWproject for broader
   transfer and review the compatibility report.

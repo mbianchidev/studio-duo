@@ -18,6 +18,7 @@ constexpr int stripGap = 8;
 constexpr int stripTop = 34;
 constexpr int stripControlY = 48;
 constexpr int stripControlSize = 22;
+constexpr int stripMonitorX = 108;
 constexpr int stripProcessingTop = 100;
 constexpr int processingHeaderHeight = 24;
 constexpr int processingRowHeight = 28;
@@ -364,6 +365,14 @@ void MixerPanel::paint(juce::Graphics& graphics)
                 StudioIcon::record,
                 track->armed,
                 juce::Colour(StudioColours::orange));
+        }
+        if (track->type == TrackType::audio)
+        {
+            drawControl(
+                stripMonitorX,
+                StudioIcon::volume,
+                track->inputMonitoring,
+                juce::Colour(StudioColours::green));
         }
 
         const juce::Rectangle<float> decibelBounds(
@@ -713,6 +722,11 @@ void MixerPanel::mouseDown(const juce::MouseEvent& event)
                      || track->type == TrackType::midi)
                  && onTrackArm)
             onTrackArm(track->id);
+        else if (localX >= stripMonitorX
+                 && localX < stripMonitorX + stripControlSize
+                 && track->type == TrackType::audio
+                 && onTrackMonitor)
+            onTrackMonitor(track->id);
         return;
     }
 
@@ -1063,8 +1077,8 @@ void MixerPanel::showTrackContextMenu(
     {
         menu.addItem(
             track->versionsCollapsed
-                ? "Expand versions"
-                : "Collapse versions",
+                ? "Expand takes"
+                : "Collapse takes",
             [this, trackId]
             {
                 if (onToggleTrackVersions)

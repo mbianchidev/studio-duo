@@ -1639,6 +1639,70 @@ void multitrackRecordingCommand()
                && project.findTrack(secondParentId)->versionsCollapsed,
            "Redo restores every take without changing parent lane visibility.");
 }
+
+void recordingTakesCompLatestSections()
+{
+    auto project = studio::Project::createDefault();
+    const auto parentId = project.tracks.front().id;
+    const auto recordTake = [&](int version, double start, double duration)
+    {
+        studio::Track take;
+        take.name = "v" + juce::String(version);
+        take.parentTrackId = parentId;
+        take.versionNumber = version;
+        studio::AudioClip clip;
+        clip.startSeconds = start;
+        clip.durationSeconds = duration;
+        take.clips.push_back(clip);
+        return take;
+    };
+
+    studio::CommandStack history;
+    juce::String error;
+    const auto firstTake = recordTake(1, 0.0, 8.0);
+    const auto secondTake = recordTake(2, 4.0, 4.0);
+    expect(history.perform(std::make_unique<studio::AddRecordingTakeCommand>(
+                               std::vector<studio::Track> { firstTake }),
+                           project,
+                           error),
+           error.toRawUTF8());
+    expect(history.perform(std::make_unique<studio::AddRecordingTakeCommand>(
+                               std::vector<studio::Track> { secondTake }),
+                           project,
+                           error),
+           error.toRawUTF8());
+
+    const auto& comp = project.findTrack(parentId)->compRegions;
+    expect(comp.size() == 2
+               && comp[0].sourceTrackId == firstTake.id
+               && std::abs(comp[0].startSeconds) < 1.0e-9
+               && std::abs(comp[0].durationSeconds - 4.0) < 1.0e-9
+               && comp[1].sourceTrackId == secondTake.id
+               && std::abs(comp[1].startSeconds - 4.0) < 1.0e-9
+               && std::abs(comp[1].durationSeconds - 4.0) < 1.0e-9,
+           "The parent plays v1 before the second take and v2 where it was re-recorded.");
+
+    expect(history.undo(project), "The second take can be undone.");
+    const auto& restored = project.findTrack(parentId)->compRegions;
+    expect(restored.size() == 1
+               && restored[0].sourceTrackId == firstTake.id
+               && std::abs(restored[0].durationSeconds - 8.0) < 1.0e-9,
+           "Undo restores the previous latest-take comp.");
+
+    project.findTrack(parentId)->compRegions.clear();
+    const auto thirdTake = recordTake(3, 2.0, 2.0);
+    expect(history.perform(std::make_unique<studio::AddRecordingTakeCommand>(
+                               std::vector<studio::Track> { thirdTake }),
+                           project,
+                           error),
+           error.toRawUTF8());
+    const auto& seeded = project.findTrack(parentId)->compRegions;
+    expect(seeded.size() == 3
+               && seeded[0].sourceTrackId == firstTake.id
+               && seeded[1].sourceTrackId == thirdTake.id
+               && seeded[2].sourceTrackId == firstTake.id,
+           "A cleared comp is seeded from the previously active take before the new take replaces its range.");
+}
 }
 
 int main(int argc, char* argv[])
@@ -1708,6 +1772,7 @@ int main(int argc, char* argv[])
     RUN_SUITE(recordingStopPreservesPlayhead);
     RUN_SUITE(multitrackRecordingTargets);
     RUN_SUITE(multitrackRecordingCommand);
+    RUN_SUITE(recordingTakesCompLatestSections);
     RUN_SUITE(transportTests);
     RUN_SUITE(transportEditingTests);
     RUN_SUITE(arrangementWorkflowTests);

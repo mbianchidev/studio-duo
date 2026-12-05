@@ -423,6 +423,7 @@ private:
         bool audible = true;
         bool processing = true;
         bool inputMonitoring = false;
+        bool inputMetering = false;
         int inputChannel = 0;
         int inputChannels = 1;
         int meterIndex = -1;
