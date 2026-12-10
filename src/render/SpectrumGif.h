@@ -9,12 +9,22 @@
 
 namespace studio
 {
+enum class SpectrumStyle
+{
+    bars,
+    mirroredBars,
+    line,
+    wave,
+    dots
+};
+
 struct SpectrumGifSettings
 {
     int width = 1280;
     int height = 720;
     int framesPerSecond = 25;
     int barCount = 64;
+    SpectrumStyle style = SpectrumStyle::bars;
     bool transparentBackground = true;
     juce::Colour barColour { 0xff68d8e6 };
     juce::Colour backgroundColour { 0xff1d2024 };

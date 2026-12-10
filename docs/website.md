@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, including `/studio-duo/`.
+Open the root URL printed by Vite.
 For a production preview:
 
 ```sh
@@ -42,7 +42,7 @@ npm audit --audit-level=low
 ```
 
 The browser suite starts the production preview server and checks desktop,
-tablet, mobile, and 320 px layouts at the real Pages subpath. It covers local
+tablet, mobile, and 320 px layouts at the site root, matching the custom domain. It covers local
 asset loading, navigation, download destinations, screenshot enlargement and
 keyboard focus restoration, no-JavaScript fallback, reduced motion, and
 automated WCAG AA checks. Generated screenshots and failure traces are kept
@@ -52,11 +52,19 @@ than replace, manual accessibility review.
 ## GitHub Pages
 
 In the repository's **Settings > Pages**, select **GitHub Actions** as the
-build source. The default deployment URL is:
+build source and set the custom domain to `studio-duo.synctune.it` with
+**Enforce HTTPS** enabled. The site is served at:
 
 ```text
-https://mbianchidev.github.io/studio-duo/
+https://studio-duo.synctune.it/
 ```
+
+The `synctune.it` DNS zone needs a `CNAME` record for `studio-duo` pointing to
+`mbianchidev.github.io` (no `A` records for that name). Verify the domain under
+the account's **Settings > Pages** to prevent takeovers. `website/public/CNAME`
+records the domain in the deployed files; with Actions deployments, the
+repository Pages setting is what GitHub actually applies. The old
+`mbianchidev.github.io/studio-duo/` address redirects to the custom domain.
 
 `.github/workflows/website.yml` installs locked dependencies, audits, builds,
 checks the production site, and uploads only `website/dist/`. CI installs
@@ -70,11 +78,11 @@ has the Pages and OIDC write permissions; the build job only reads repository
 contents. Production deployments queue instead of canceling one another.
 The workflow checks the public page after deployment.
 
-`vite.config.js` fixes the base path to `/studio-duo/`. Images use relative
-links and the built fonts/scripts/styles respect that path. For a different
-repository name or a root-level custom domain, update the Vite base path, the
-canonical and Open Graph URLs in `index.html`, and the test server URL in
-`playwright.config.js` together. No client-side router or SPA fallback is
+`vite.config.js` serves the site from the domain root (`base: '/'`). Images use
+relative links and the built fonts/scripts/styles respect that path. To change
+the domain, update `public/CNAME`, the canonical and Open Graph URLs in
+`index.html`, and the Pages setting together. Serving from a subpath again also
+needs the Vite base path and the test server URL in `playwright.config.js`. No client-side router or SPA fallback is
 required.
 
 The npm script policy explicitly denies the optional macOS `fsevents` install
@@ -89,7 +97,8 @@ hard-coding a version or platform asset filename. Mark native previews as
 previews, and retain explicit limits such as ARA compatibility mode,
 DAWproject compatibility reports, and the external licensed DDP encoder.
 The spectrum GIF feature card links to [its user-guide section](user-guide.md#spectrum-gif-export).
-Describe it as native frequency-bar export from a track or whole mix, with
+Describe it as native spectrum export (bars, mirrored bars, line, wave, or
+dots) from a track or whole mix, with
 transparency for vocal and guitar cover-video overlays. GIFs contain no audio;
 users combine them with audio in a video editor, not upload them directly to
 YouTube. Do not describe it as AI video generation or a built-in video editor.

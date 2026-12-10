@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 2,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173/studio-duo/',
+    baseURL: 'http://127.0.0.1:4173/',
     browserName: 'chromium',
     trace: 'retain-on-failure',
   },
@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173/studio-duo/',
+    url: 'http://127.0.0.1:4173/',
     reuseExistingServer: !process.env.CI,
   },
 });

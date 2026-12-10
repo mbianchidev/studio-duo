@@ -1270,9 +1270,18 @@ for temporary offline routing; the live project is not modified.
 
 The default is a transparent 1280 x 720 canvas with 64 logarithmically spaced
 frequency bars at 25 frames per second. Choose a smaller 640 x 360 canvas or
-1920 x 1080, 10/20/25/30 fps, a bar color, and either transparency or a solid
-dark background. The style preview illustrates the appearance, not the current
-audio. Smaller canvases and lower frame rates reduce encoding time and file
+1920 x 1080, 10/20/25/30 fps, a style, a color, and either transparency or a
+solid dark background. Styles:
+
+- **Bars**: classic bars rising from the bottom (default)
+- **Mirrored bars**: bars growing up and down from the centre line
+- **Line only**: a smooth outline of the spectrum with no fill; a flat line
+  stays visible during silence
+- **Wave**: a smooth filled shape mirrored around the centre line
+- **Dots**: each bar drawn as stacked LED-style segments
+
+All styles use the same 64 frequency bands and release smoothing. The style
+preview illustrates the appearance, not the current audio. Smaller canvases and lower frame rates reduce encoding time and file
 size. GIF transparency is binary, so bar edges are crisp rather than
 semitransparent.
 

@@ -105,28 +105,136 @@ private:
     double windowSum = 0.0;
 };
 
+class Raster
+{
+public:
+    Raster(const std::vector<float>& values, const SpectrumGifSettings& options)
+        : levels(values), settings(options),
+          pixels(static_cast<std::size_t>(options.width) * static_cast<std::size_t>(options.height), 0),
+          insetX(options.width / 32), insetY(options.height / 16),
+          plotHeight(options.height - 2 * insetY), baseline(options.height - insetY),
+          cellWidth(static_cast<double>(options.width - 2 * insetX) / options.barCount),
+          barWidth(std::max(1, static_cast<int>(std::floor(cellWidth * 0.72))))
+    {
+    }
+
+    std::vector<std::uint8_t> draw()
+    {
+        switch (settings.style)
+        {
+            case SpectrumStyle::bars: drawBars(false); break;
+            case SpectrumStyle::mirroredBars: drawBars(true); break;
+            case SpectrumStyle::line: drawLine(); break;
+            case SpectrumStyle::wave: drawWave(); break;
+            case SpectrumStyle::dots: drawDots(); break;
+        }
+        return std::move(pixels);
+    }
+
+private:
+    float level(int bar) const
+    {
+        return juce::jlimit(0.0f, 1.0f, levels[static_cast<std::size_t>(bar)]);
+    }
+
+    int barLeft(int bar) const
+    {
+        return insetX + static_cast<int>(std::floor(bar * cellWidth + (cellWidth - barWidth) * 0.5));
+    }
+
+    void fill(int left, int top, int width, int bottom)
+    {
+        left = std::max(0, left);
+        width = std::min(width, settings.width - left);
+        top = std::max(0, top);
+        bottom = std::min(bottom, settings.height);
+        for (int y = top; y < bottom && width > 0; ++y)
+            std::fill_n(pixels.begin() + static_cast<std::ptrdiff_t>(y * settings.width + left),
+                        width, std::uint8_t { 1 });
+    }
+
+    // Smooth (cosine) interpolation between bar centres for continuous styles.
+    double curve(int x) const
+    {
+        const auto position = (x + 0.5 - insetX) / cellWidth - 0.5;
+        if (position <= 0.0)
+            return level(0);
+        if (position >= settings.barCount - 1)
+            return level(settings.barCount - 1);
+        const auto first = static_cast<int>(std::floor(position));
+        const auto blend = 0.5 - 0.5 * std::cos((position - first) * juce::MathConstants<double>::pi);
+        return level(first) + (level(first + 1) - level(first)) * blend;
+    }
+
+    void drawBars(bool mirrored)
+    {
+        const auto centre = insetY + plotHeight / 2;
+        for (int bar = 0; bar < settings.barCount; ++bar)
+        {
+            if (mirrored)
+            {
+                const auto half = static_cast<int>(std::lround(level(bar) * plotHeight * 0.5f));
+                fill(barLeft(bar), centre - half, barWidth, centre + half);
+            }
+            else
+            {
+                const auto height = static_cast<int>(std::lround(level(bar) * static_cast<float>(plotHeight)));
+                fill(barLeft(bar), baseline - height, barWidth, baseline);
+            }
+        }
+    }
+
+    void drawLine()
+    {
+        const auto thickness = std::max(2, settings.height / 180);
+        auto previous = -1;
+        for (int x = insetX; x < settings.width - insetX; ++x)
+        {
+            const auto y = baseline - static_cast<int>(std::lround(curve(x) * plotHeight));
+            const auto from = previous < 0 ? y : previous;
+            fill(x, std::min(y, from) - thickness / 2, 1, std::max(y, from) + thickness - thickness / 2);
+            previous = y;
+        }
+    }
+
+    void drawWave()
+    {
+        const auto centre = insetY + plotHeight / 2;
+        for (int x = insetX; x < settings.width - insetX; ++x)
+        {
+            const auto half = static_cast<int>(std::lround(curve(x) * plotHeight * 0.5));
+            fill(x, centre - half, 1, centre + half);
+        }
+    }
+
+    void drawDots()
+    {
+        constexpr int segments = 24;
+        const auto pitch = static_cast<double>(plotHeight) / segments;
+        const auto dotHeight = std::max(1, static_cast<int>(std::floor(pitch * 0.6)));
+        for (int bar = 0; bar < settings.barCount; ++bar)
+        {
+            const auto lit = static_cast<int>(std::lround(level(bar) * segments));
+            for (int segment = 0; segment < lit; ++segment)
+            {
+                const auto bottom = baseline - static_cast<int>(std::lround(segment * pitch));
+                fill(barLeft(bar), bottom - dotHeight, barWidth, bottom);
+            }
+        }
+    }
+
+    const std::vector<float>& levels;
+    const SpectrumGifSettings& settings;
+    std::vector<std::uint8_t> pixels;
+    const int insetX, insetY, plotHeight, baseline;
+    const double cellWidth;
+    const int barWidth;
+};
+
 std::vector<std::uint8_t> rasterize(
     const std::vector<float>& levels, const SpectrumGifSettings& settings)
 {
-    std::vector<std::uint8_t> pixels(
-        static_cast<std::size_t>(settings.width) * static_cast<std::size_t>(settings.height), 0);
-    const auto insetX = settings.width / 32;
-    const auto insetY = settings.height / 16;
-    const auto cellWidth = static_cast<double>(settings.width - 2 * insetX) / settings.barCount;
-    const auto barWidth = std::max(1, static_cast<int>(std::floor(cellWidth * 0.72)));
-    const auto baseline = settings.height - insetY;
-    for (int bar = 0; bar < settings.barCount; ++bar)
-    {
-        const auto level = levels[static_cast<std::size_t>(bar)];
-        const auto height = static_cast<int>(std::lround(
-            juce::jlimit(0.0f, 1.0f, level) * static_cast<float>(settings.height - 2 * insetY)));
-        const auto left = insetX + static_cast<int>(std::floor(
-            bar * cellWidth + (cellWidth - barWidth) * 0.5));
-        for (int y = baseline - height; y < baseline; ++y)
-            std::fill_n(pixels.begin() + static_cast<std::ptrdiff_t>(y * settings.width + left),
-                        barWidth, std::uint8_t { 1 });
-    }
-    return pixels;
+    return Raster(levels, settings).draw();
 }
 
 class GifCodes
@@ -275,6 +383,10 @@ juce::Result SpectrumGif::validate(const SpectrumGifSettings& settings)
     if (settings.barCount < 8 || settings.barCount > 128
         || settings.barCount > settings.width / 4)
         return juce::Result::fail("Choose 8 to 128 spectrum bars, with at least four pixels per bar.");
+    if (settings.style != SpectrumStyle::bars && settings.style != SpectrumStyle::mirroredBars
+        && settings.style != SpectrumStyle::line && settings.style != SpectrumStyle::wave
+        && settings.style != SpectrumStyle::dots)
+        return juce::Result::fail("Choose a bars, mirrored bars, line, wave or dots spectrum style.");
     if (!settings.barColour.isOpaque() || !settings.backgroundColour.isOpaque())
         return juce::Result::fail("GIF bar and background colors must be opaque; use the transparency option for overlays.");
     if (!settings.transparentBackground && settings.barColour == settings.backgroundColour)

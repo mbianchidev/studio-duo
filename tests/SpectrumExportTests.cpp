@@ -49,7 +49,8 @@ void optionsAndKeyboard()
     auto selected = component.settings(error);
     expect(selected && selected->trackId.isEmpty() && selected->gif.width == 1280
                && selected->gif.height == 720 && selected->gif.framesPerSecond == 25
-               && selected->gif.transparentBackground && selected->render.tailSeconds == 0.0,
+               && selected->gif.transparentBackground && selected->render.tailSeconds == 0.0
+               && selected->gif.style == studio::SpectrumStyle::bars,
            "The export dialog defaults to a full-mix transparent 720p/25 fps video overlay with no tail.");
     const auto sources = control<juce::ComboBox>(component, "spectrum.source").getNumItems();
     studio::SpectrumExportOptionsComponent roots(studio::Project::createDefault(), {});
@@ -62,12 +63,13 @@ void optionsAndKeyboard()
     select(component, "spectrum.canvas", 3);
     select(component, "spectrum.frameRate", 30);
     select(component, "spectrum.background", 2);
+    select(component, "spectrum.style", 4);
     selected = component.settings(error);
     expect(selected && selected->trackId == project.tracks.front().id
                && selected->gif.barColour == project.tracks.front().colour
                && selected->gif.width == 1920 && selected->gif.height == 1080
                && selected->gif.framesPerSecond == 30 && !selected->gif.transparentBackground
-               && !exported,
+               && selected->gif.style == studio::SpectrumStyle::wave && !exported,
            "Track, palette, canvas and frame-rate changes preserve explicit settings without submitting.");
     select(component, "spectrum.source", 1);
     expect(!component.settings(error) && error.contains("track"),
