@@ -310,6 +310,87 @@ void invalidInputAndAtomicCancellation()
     expect(studio::SpectrumGif::write(audio, 48000.0, output.getFile(), settings).failed() && unchanged(),
            "Empty audio fails without replacing the previous file.");
 }
+
+int opaqueCount(const juce::Image& image, int x0, int y0, int x1, int y1)
+{
+    int count = 0;
+    for (int y = y0; y < y1; ++y)
+        for (int x = x0; x < x1; ++x)
+            count += image.getPixelAt(x, y).isOpaque() ? 1 : 0;
+    return count;
+}
+
+void visualStyles()
+{
+    studio::SpectrumGifSettings settings;
+    settings.width = 320;
+    settings.height = 180;
+    settings.barCount = 32;
+    std::vector<float> flat(32, 0.5f);
+    std::vector<float> silent(32, 0.0f);
+    const auto top = 180 / 16;
+    const auto baseline = 180 - top;
+    const auto middle = (top + baseline) / 2;
+
+    const auto bars = studio::SpectrumGif::drawFrame(flat, settings);
+    expect(bars.isValid() && settings.style == studio::SpectrumStyle::bars
+               && opaqueCount(bars, 0, baseline - 10, 320, baseline) > 0
+               && opaqueCount(bars, 0, top, 320, middle - 2) == 0,
+           "Bars remain the default style and grow upward from the baseline.");
+
+    settings.style = studio::SpectrumStyle::mirroredBars;
+    const auto mirrored = studio::SpectrumGif::drawFrame(flat, settings);
+    expect(mirrored.isValid()
+               && opaqueCount(mirrored, 0, middle - 4, 320, middle + 4) > 0
+               && opaqueCount(mirrored, 0, baseline - 10, 320, baseline) == 0
+               && std::abs(opaqueCount(mirrored, 0, top, 320, middle)
+                           - opaqueCount(mirrored, 0, middle, 320, baseline)) <= 320,
+           "Mirrored bars grow symmetrically from the vertical centre.");
+
+    settings.style = studio::SpectrumStyle::line;
+    const auto line = studio::SpectrumGif::drawFrame(flat, settings);
+    const auto lineY = baseline - static_cast<int>(std::lround(0.5 * (baseline - top)));
+    expect(line.isValid()
+               && opaqueCount(line, 0, lineY - 3, 320, lineY + 3) > 0
+               && opaqueCount(line, 0, lineY + 6, 320, baseline) == 0,
+           "Line style draws only the spectrum outline, without filling below it.");
+    const auto flatLine = studio::SpectrumGif::drawFrame(silent, settings);
+    expect(flatLine.isValid() && opaqueCount(flatLine, 0, baseline - 3, 320, baseline + 3) > 0
+               && opaqueCount(flatLine, 0, 0, 320, baseline - 4) == 0,
+           "Line style keeps a flat baseline during silence.");
+
+    settings.style = studio::SpectrumStyle::wave;
+    const auto wave = studio::SpectrumGif::drawFrame(flat, settings);
+    expect(wave.isValid() && opaqueCount(wave, 160, middle - 4, 161, middle + 4) == 8
+               && opaqueCount(wave, 0, top, 320, top + 4) == 0,
+           "Wave style is a continuous filled shape mirrored around the centre line.");
+    expect(opaqueCount(studio::SpectrumGif::drawFrame(silent, settings), 0, 0, 320, 180) == 0,
+           "Wave style draws nothing during silence.");
+
+    settings.style = studio::SpectrumStyle::dots;
+    const auto dots = studio::SpectrumGif::drawFrame(flat, settings);
+    auto gaps = false;
+    for (int y = baseline - 1; y > lineY && !gaps; --y)
+        gaps = opaqueCount(dots, 0, y, 320, y + 1) == 0;
+    expect(dots.isValid() && opaqueCount(dots, 0, baseline - 10, 320, baseline) > 0 && gaps
+               && opaqueCount(dots, 0, top, 320, lineY - 8) == 0,
+           "Dots style stacks separated segments up to the level.");
+
+    for (const auto style : { studio::SpectrumStyle::mirroredBars, studio::SpectrumStyle::line,
+                              studio::SpectrumStyle::wave, studio::SpectrumStyle::dots })
+    {
+        auto audio = tone(997.0, 4800, true);
+        settings.style = style;
+        juce::TemporaryFile output(".gif");
+        const auto result = studio::SpectrumGif::write(audio, 48000.0, output.getFile(), settings);
+        const auto gif = decodeGif(output.getFile());
+        expect(result.wasOk() && gif && gif->frames.size() == 3,
+               "Every visual style encodes a decodable animated GIF.");
+    }
+    auto invalid = settings;
+    invalid.style = static_cast<studio::SpectrumStyle>(99);
+    expect(studio::SpectrumGif::validate(invalid).failed(), "Unknown visual styles are rejected explicitly.");
+}
 }
 
 void spectrumGifTests()
@@ -318,5 +399,6 @@ void spectrumGifTests()
     frequencyAndStereoAnalysis();
     clockAndSilentGaps();
     largeFrameAndPalette();
+    visualStyles();
     invalidInputAndAtomicCancellation();
 }

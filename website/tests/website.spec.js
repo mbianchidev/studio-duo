@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
-test('the production site loads all local assets under the Pages subpath', async ({ page }, testInfo) => {
+test('the production site loads all local assets from the custom domain root', async ({ page }, testInfo) => {
   const errors = [];
   const failures = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -105,7 +105,7 @@ test('content and the screenshot fallback work without JavaScript', async ({ bro
     await expect(help.locator('pre code')).toHaveText(
       'xattr -dr com.apple.quarantine "/Applications/Studio Duo.app"');
     await page.getByRole('link', { name: 'Enlarge the Studio Duo session screenshot' }).click();
-    await expect(page).toHaveURL(/\/studio-duo\/images\/session\.webp$/);
+    await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4173\/images\/session\.webp$/);
   } finally {
     await context.close();
   }
@@ -172,6 +172,7 @@ test('spectrum GIF export explains cover-video overlays and links to its guide',
   await expect(spectrum.getByRole('heading', { name: 'Export frequency bars for cover videos.' })).toBeVisible();
   await expect(spectrum).toContainText('single track or the whole song mix');
   await expect(spectrum).toContainText('transparent background');
+  await expect(spectrum).toContainText('mirrored bars, line, wave, or dots');
   await expect(spectrum).toContainText('vocal and guitar cover videos');
   await expect(spectrum).toContainText('GIFs contain no audio');
   await expect(spectrum).toContainText('video editor');

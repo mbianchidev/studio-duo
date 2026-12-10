@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/mbianchidev/studio-duo/actions/workflows/ci.yml/badge.svg)](https://github.com/mbianchidev/studio-duo/actions/workflows/ci.yml)
 
-[Website](https://mbianchidev.github.io/studio-duo/) ·
+[Website](https://studio-duo.synctune.it/) ·
 [Download](https://github.com/mbianchidev/studio-duo/releases/latest) ·
 [User guide](docs/user-guide.md) ·
 [Build from source](#build-from-source) ·
@@ -284,9 +284,10 @@ architectural changes or new dependencies.
 
 The static product website lives in `website/`, separate from the native app.
 With Node.js 26.12.1, run `cd website && npm ci && npm run dev` and open the
-printed URL at `/studio-duo/`. `npm run build` produces `website/dist/`.
+printed root URL. `npm run build` produces `website/dist/`.
 Website changes are checked on pull requests and deployed to GitHub Pages
-only from `main`; select **GitHub Actions** in the repository's Pages settings.
+only from `main` to <https://studio-duo.synctune.it/>; select **GitHub Actions**
+in the repository's Pages settings.
 See [website development](docs/website.md) for browser checks, screenshots,
 and deployment details.
 

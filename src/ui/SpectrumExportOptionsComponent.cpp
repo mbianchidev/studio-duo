@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cmath>
+#include <utility>
 
 namespace studio
 {
@@ -14,6 +15,13 @@ constexpr std::array<std::uint32_t, 4> barColours {
     0xffffffff, 0xff68d8e6, 0xffffc66d, 0xffd991df
 };
 constexpr std::array<int, 3> canvasWidths { 640, 1280, 1920 };
+constexpr std::array<std::pair<SpectrumStyle, const char*>, 5> styles { {
+    { SpectrumStyle::bars, "Bars" },
+    { SpectrumStyle::mirroredBars, "Mirrored bars" },
+    { SpectrumStyle::line, "Line only" },
+    { SpectrumStyle::wave, "Wave" },
+    { SpectrumStyle::dots, "Dots" }
+} };
 
 class SpectrumPreview final : public juce::Component
 {
@@ -80,7 +88,7 @@ struct SpectrumExportOptionsComponent::Impl
         title.setText("Export spectrum GIF", juce::dontSendNotification);
         title.setFont(juce::FontOptions(21.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(StudioColours::text));
-        subtitle.setText("Frequency bars for video overlays. The GIF contains no audio.", juce::dontSendNotification);
+        subtitle.setText("Animated spectrum for video overlays. The GIF contains no audio.", juce::dontSendNotification);
         subtitle.setFont(juce::FontOptions(13.0f));
         subtitle.setColour(juce::Label::textColourId, juce::Colour(StudioColours::secondaryText));
         owner.addAndMakeVisible(title);
@@ -99,7 +107,9 @@ struct SpectrumExportOptionsComponent::Impl
         end.initialise(content, "spectrum.end", "End (seconds)", "The excluded end position, after the start.");
         canvas.initialise(content, "spectrum.canvas", "Canvas size", "Smaller canvases reduce encoding time and file size.");
         frameRate.initialise(content, "spectrum.frameRate", "Frame rate", "10, 20, 25 or 30 frames per second.");
-        colour.initialise(content, "spectrum.colour", "Bar color", "The spectrum color in the exported video overlay.");
+        style.initialise(content, "spectrum.style", "Style",
+                         "Bars, mirrored bars, a line outline, a smooth mirrored wave, or stacked dots.");
+        colour.initialise(content, "spectrum.colour", "Color", "The spectrum color in the exported video overlay.");
         background.initialise(content, "spectrum.background", "Background", "Transparency for overlays, or a solid dark background.");
         source.control.addItem("Whole song mix", 1);
         trackIds.push_back({});
@@ -140,6 +150,12 @@ struct SpectrumExportOptionsComponent::Impl
         for (const auto rate : { 10, 20, 25, 30 })
             frameRate.control.addItem(juce::String(rate) + " fps", rate);
         frameRate.control.setSelectedId(original.gif.framesPerSecond, juce::dontSendNotification);
+        for (std::size_t index = 0; index < styles.size(); ++index)
+        {
+            style.control.addItem(styles[index].second, static_cast<int>(index + 1));
+            if (original.gif.style == styles[index].first)
+                style.control.setSelectedId(static_cast<int>(index + 1), juce::dontSendNotification);
+        }
         int colourChoice = 0;
         for (std::size_t index = 0; index < barColours.size(); ++index)
             if (original.gif.barColour == juce::Colour(barColours[index]))
@@ -158,7 +174,7 @@ struct SpectrumExportOptionsComponent::Impl
         background.control.addItem("Solid dark", 2);
         background.control.setSelectedId(original.gif.transparentBackground ? 1 : 2, juce::dontSendNotification);
         for (auto* combo : { &source.control, &range.control, &canvas.control, &frameRate.control,
-                             &colour.control, &background.control })
+                             &style.control, &colour.control, &background.control })
             combo->onChange = [this] { refresh(); };
         for (auto* editor : { &start.control, &end.control })
         {
@@ -171,7 +187,7 @@ struct SpectrumExportOptionsComponent::Impl
         previewLabel.setColour(juce::Label::textColourId, juce::Colour(StudioColours::secondaryText));
         content.addAndMakeVisible(previewLabel);
         preview.setName("Spectrum style preview");
-        preview.setDescription("Illustration of the exported bars, not analysis of the current audio.");
+        preview.setDescription("Illustration of the exported style, not analysis of the current audio.");
         content.addAndMakeVisible(preview);
         status.setComponentID("spectrum.status");
         status.setName("Spectrum export validation");
@@ -196,13 +212,15 @@ struct SpectrumExportOptionsComponent::Impl
         const auto selectedCanvas = canvas.control.getSelectedId();
         const auto selectedRange = range.control.getSelectedId();
         const auto selectedColour = colour.control.getSelectedId();
+        const auto selectedStyle = style.control.getSelectedId();
         if (selectedSource < 1 || selectedSource > static_cast<int>(trackIds.size())
             || selectedCanvas < 1 || selectedCanvas > static_cast<int>(canvasWidths.size())
             || (selectedRange != 1 && selectedRange != 2 && selectedRange != 4)
             || selectedColour < 1 || selectedColour > 5
+            || selectedStyle < 1 || selectedStyle > static_cast<int>(styles.size())
             || background.control.getSelectedId() < 1 || background.control.getSelectedId() > 2)
         {
-            error = "Choose an available audio source, range, canvas, color and background.";
+            error = "Choose an available audio source, range, canvas, style, color and background.";
             return std::nullopt;
         }
         auto result = original;
@@ -227,12 +245,13 @@ struct SpectrumExportOptionsComponent::Impl
         result.gif.height = result.gif.width * 9 / 16;
         result.gif.framesPerSecond = frameRate.control.getSelectedId();
         result.gif.transparentBackground = background.control.getSelectedId() == 1;
+        result.gif.style = styles[static_cast<std::size_t>(selectedStyle - 1)].first;
         if (selectedColour == 5)
         {
             const auto* track = project.findTrack(result.trackId);
             if (track == nullptr)
             {
-                error = "Select a track to use its color, or choose another bar color.";
+                error = "Select a track to use its color, or choose another color.";
                 return std::nullopt;
             }
             result.gif.barColour = track->colour;
@@ -268,15 +287,15 @@ struct SpectrumExportOptionsComponent::Impl
             handler->notifyAccessibilityEvent(juce::AccessibilityEvent::valueChanged);
         if (selected)
         {
-            auto style = selected->gif;
-            style.width = 640;
-            style.height = 360;
-            std::vector<float> levels(static_cast<std::size_t>(style.barCount));
-            for (int bar = 0; bar < style.barCount; ++bar)
+            auto look = selected->gif;
+            look.width = 640;
+            look.height = 360;
+            std::vector<float> levels(static_cast<std::size_t>(look.barCount));
+            for (int bar = 0; bar < look.barCount; ++bar)
                 levels[static_cast<std::size_t>(bar)] = static_cast<float>(
                     0.08 + 0.65 * std::exp(-0.5 * std::pow((bar - 22.0) / 9.0, 2.0))
                     + 0.28 * std::exp(-0.5 * std::pow((bar - 44.0) / 5.0, 2.0)));
-            preview.image = SpectrumGif::drawFrame(levels, style);
+            preview.image = SpectrumGif::drawFrame(levels, look);
         }
         else
             preview.image = {};
@@ -300,6 +319,7 @@ struct SpectrumExportOptionsComponent::Impl
         y += 8;
         canvas.layout(width, y);
         frameRate.layout(width, y);
+        style.layout(width, y);
         colour.layout(width, y);
         background.layout(width, y);
         previewLabel.setBounds(12, y + 10, width - 24, 20);
@@ -368,7 +388,7 @@ struct SpectrumExportOptionsComponent::Impl
     juce::Viewport viewport;
     juce::Component content;
     juce::Label title, subtitle, status, previewLabel;
-    Field<juce::ComboBox> source, range, canvas, frameRate, colour, background;
+    Field<juce::ComboBox> source, range, canvas, frameRate, style, colour, background;
     Field<juce::TextEditor> start, end;
     SpectrumPreview preview;
     juce::TextButton cancel { "Cancel" }, exportButton { "Export GIF" };
