@@ -1,6 +1,7 @@
 #include "TestHarness.h"
 #include "TestSuites.h"
 
+#include "ui/MetronomeVolumeComponent.h"
 #include "ui/StudioIconButton.h"
 #include "ui/StudioPanControl.h"
 
@@ -37,6 +38,8 @@ void uiIconTests()
            "Icon buttons preserve an explicit hover tooltip.");
     expect(button.getWantsKeyboardFocus(),
            "Icon buttons participate in keyboard focus.");
+    expect(!button.getMouseClickGrabsKeyboardFocus(),
+           "Clicking an icon button leaves focus so Space keeps controlling the transport.");
     button.setVisibleLabel("Play");
     button.setShowLabel(true);
     expect(button.isShowingLabel(),
@@ -58,6 +61,43 @@ void uiIconTests()
     expect(button.getTitle() == "Pause"
                && button.getTooltip() == "Pause playback (Space)",
            "Stateful controls can replace their accessible name and tooltip.");
+
+    studio::MetronomeVolumeComponent volume(0.65f, 1.0f);
+    expect(std::abs(volume.level() - 0.65f) < 0.0001f
+               && std::abs(volume.accentLevel() - 1.0f) < 0.0001f,
+           "Metronome volume starts from the project click and accent levels.");
+    float changedLevel = -1.0f;
+    float changedAccent = -1.0f;
+    volume.onChange = [&](float level, float accent)
+    {
+        changedLevel = level;
+        changedAccent = accent;
+    };
+    juce::Slider* levelSlider = nullptr;
+    juce::Slider* accentSlider = nullptr;
+    for (auto* child : volume.getChildren())
+    {
+        if (child->getComponentID() == "metronome.level")
+            levelSlider = dynamic_cast<juce::Slider*>(child);
+        if (child->getComponentID() == "metronome.accentLevel")
+            accentSlider = dynamic_cast<juce::Slider*>(child);
+    }
+    expect(levelSlider != nullptr && accentSlider != nullptr,
+           "Metronome volume exposes click and accent sliders.");
+    if (levelSlider != nullptr && accentSlider != nullptr)
+    {
+        levelSlider->setValue(30.0, juce::sendNotificationSync);
+        expect(std::abs(changedLevel - 0.3f) < 0.0001f
+                   && std::abs(changedAccent - 1.0f) < 0.0001f,
+               "Changing click volume reports the new level and keeps the accent level.");
+        accentSlider->setValue(150.0, juce::sendNotificationSync);
+        expect(std::abs(changedAccent - 1.0f) < 0.0001f,
+               "Accent volume is clamped to 100 percent.");
+        accentSlider->setValue(45.0, juce::sendNotificationSync);
+        expect(std::abs(changedLevel - 0.3f) < 0.0001f
+                   && std::abs(changedAccent - 0.45f) < 0.0001f,
+               "Changing accent volume reports both levels.");
+    }
 
     const auto leftPan = studio::studioPanGeometry(
         { 0.0f, 0.0f, 100.0f, 20.0f },

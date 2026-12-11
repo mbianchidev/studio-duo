@@ -84,7 +84,7 @@ DAWproject exchange, and Phase 5 mastering and release workflows.
 
 | Action | Shortcut |
 | --- | --- |
-| Play or pause; after a recording, start the next take | `Space` |
+| Play or pause; stop a running recording | `Space` |
 | Save | `Command/Ctrl+S` |
 | Save As to a new package | `Command/Ctrl+Shift+S`, or Shift-click Save |
 | Focus the timeline | `F6` |
@@ -463,9 +463,10 @@ lane as the active playlist or assign its edited range to the parent comp. New
 comp selections replace only overlapping regions. **Clear parent comp** returns
 playback to the active playlist; the next recording rebuilds the comp from it.
 
-`Space` stops a running recording. Pressing `Space` again starts the next take
-with the same count-in, punch, and loop settings; after ordinary playback it
-plays/pauses as usual.
+`Space` stops a running recording, the same as **Stop**. It never starts a
+recording and never arms or disarms tracks: pressing `Space` again only plays.
+Use **Record** to start the next take. Clicking transport or arm buttons with
+the mouse does not move keyboard focus, so `Space` keeps controlling playback.
 
 ## Configure transport and linked editing
 
@@ -479,6 +480,10 @@ plays/pauses as usual.
 - Loop bounds
 - Straight and triplet metronome subdivisions, click/accent levels, and hardware
   output
+
+Right-click the metronome button (or choose **Metronome volume...** in the
+**Tracking setup** menu) to set click and accent volume from 0 to 100 percent. Each
+change applies when you release the slider.
 
 All settings are persistent and undoable. The transport shows the current
 tempo and meter at the playhead, and the timeline keeps punch and loop ranges
