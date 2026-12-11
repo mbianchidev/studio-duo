@@ -1,6 +1,7 @@
 #pragma once
 
 #include "StudioIconButton.h"
+#include "PointerPressTracker.h"
 #include "InfoPanelComponent.h"
 #include "StudioPanControl.h"
 #include "StudioTheme.h"
@@ -228,7 +229,6 @@ private:
                             const juce::String& trackId = {});
     void togglePlayback();
     void toggleRecording();
-    void toggleTransportShortcut();
     void stopTransportAndRecording();
     void finishRecording();
     void completeRecording(std::vector<ActiveRecordingTarget> targets,
@@ -329,6 +329,7 @@ private:
     void showTrackQuickEditor(const juce::String& trackId,
                               juce::Rectangle<int> targetScreenArea);
     void showTrackingMenu();
+    void showMetronomeVolume();
     void showLoopSettings();
     bool applyLoopSettings(const LoopRangeSettings& settings);
     void promptProjectMarker(double position,
@@ -457,10 +458,10 @@ private:
     MixExportSettings lastMixExportSettings;
     SpectrumExportSettings lastSpectrumExportSettings;
     ExportInputBlocker exportInputBlocker;
+    PointerPressTracker pointerPressTracker { *this };
     bool statusIsError = false;
     bool recordingFinalizationInProgress = false;
     bool playAfterRuntimeTransition = false;
-    bool lastTransportStartWasRecording = false;
     bool updatingInputControls = false;
     bool updatingOutputControls = false;
     bool updatingTrackName = false;

@@ -10,6 +10,11 @@ a reliable cross-platform DAW.
    logging, parsing, or blocking IPC on the audio callback.
 3. Open an issue before large architectural changes or new dependencies.
 
+Coding agents start from [`AGENTS.md`](../AGENTS.md) (also loaded through
+`CLAUDE.md`), which links task-specific skills in `.claude/skills/` for builds
+and tests, UI, the project model, and the audio engine. Keep them in sync when
+workflows or conventions change.
+
 ## Development workflow
 
 ```sh

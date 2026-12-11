@@ -2,6 +2,7 @@
 
 #include "audio/StudioAudioEngine.h"
 #include "model/ProjectModel.h"
+#include "PointerPressTracker.h"
 #include "StudioIconButton.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -51,6 +52,7 @@ private:
 
     private:
         PluginInsertPanel& owner;
+        PointerPressTracker pointerPresses { *this };
     };
 
     [[nodiscard]] const Track* insertOwnerTrack() const;

@@ -3,6 +3,7 @@
 #include "AudioExportOptionsComponent.h"
 #include "ClipEffectsComponent.h"
 #include "DrumKitTuningComponent.h"
+#include "MetronomeVolumeComponent.h"
 #include "NumericInput.h"
 #include "ReentrancySafeTimer.h"
 #include "SpectrumExportOptionsComponent.h"
@@ -507,6 +508,7 @@ MainComponent::MainComponent(
         addAndMakeVisible(button);
         button.setTooltip(tooltip);
         button.setWantsKeyboardFocus(true);
+        button.setMouseClickGrabsKeyboardFocus(false);
         button.addKeyListener(this);
     };
 
@@ -846,6 +848,7 @@ MainComponent::MainComponent(
             state.metronomeEnabled = metronomeButton.getToggleState();
         });
     };
+    metronomeButton.onSecondaryClick = [this] { showMetronomeVolume(); };
     for (auto* button : {
              &stopButton,
              &playButton,
@@ -5722,7 +5725,7 @@ void MainComponent::togglePlayback()
         return;
     }
 
-    if (hasActiveRecordingTargets())
+    if (hasActiveRecordingTargets() || audioEngine.isRecording())
     {
         stopTransportAndRecording();
         return;
@@ -5737,24 +5740,11 @@ void MainComponent::togglePlayback()
     if (audioEngine.pluginRuntimeTransitionPending())
     {
         playAfterRuntimeTransition = true;
-        lastTransportStartWasRecording = false;
         setStatus("Waiting for sandboxed plugins to become ready.", true);
         return;
     }
 
-    lastTransportStartWasRecording = false;
     audioEngine.play();
-}
-
-void MainComponent::toggleTransportShortcut()
-{
-    if (hasActiveRecordingTargets() || audioEngine.isPlaying() || recordingFinalizationInProgress
-        || !lastTransportStartWasRecording)
-    {
-        togglePlayback();
-        return;
-    }
-    toggleRecording();
 }
 
 void MainComponent::toggleRecording()
@@ -5771,7 +5761,6 @@ void MainComponent::toggleRecording()
         return;
     }
 
-    lastTransportStartWasRecording = true;
     if (midiEditor.isShowingDrumPads())
     {
         const auto* track = project.findTrack(selectedTrackId);
@@ -9712,6 +9701,26 @@ void MainComponent::setSongSectionRange(
             std::move(after)));
 }
 
+void MainComponent::showMetronomeVolume()
+{
+    auto volume = std::make_unique<MetronomeVolumeComponent>(
+        project.metronomeLevel, project.metronomeAccentLevel);
+    volume->onChange = [safe = juce::Component::SafePointer<MainComponent>(this)](float level, float accent)
+    {
+        if (safe == nullptr)
+            return;
+        safe->changeTransportState([level, accent](auto& state)
+        {
+            state.metronomeLevel = level;
+            state.metronomeAccentLevel = accent;
+        });
+    };
+    juce::CallOutBox::launchAsynchronously(
+        std::move(volume),
+        metronomeButton.getScreenBounds(),
+        nullptr);
+}
+
 void MainComponent::showTrackingMenu()
 {
     const auto position = audioEngine.positionSeconds();
@@ -9932,45 +9941,7 @@ void MainComponent::showTrackingMenu()
         [](auto& state, double value) { state.postRollSeconds = value; });
     menu.addSubMenu(postRoll.first, postRoll.second);
 
-    const auto addLevelChoices = [this](
-                                     const juce::String& title,
-                                     float current,
-                                     const std::function<void(
-                                         ProjectTransportState&,
-                                         float)>& set)
-    {
-        juce::PopupMenu submenu;
-        for (const auto value : { 0.0f, 0.25f, 0.5f, 0.65f, 0.75f, 1.0f })
-        {
-            submenu.addItem(
-                juce::String(static_cast<int>(std::round(value * 100.0f)))
-                    + "%",
-                true,
-                std::abs(value - current) < 0.0001f,
-                [this, value, set]
-                {
-                    changeTransportState([value, set](auto& state)
-                    {
-                        set(state, value);
-                    });
-                });
-        }
-        return std::pair { title, submenu };
-    };
-
-    auto clickLevel = addLevelChoices(
-        "Click level",
-        project.metronomeLevel,
-        [](auto& state, float value) { state.metronomeLevel = value; });
-    menu.addSubMenu(clickLevel.first, clickLevel.second);
-    auto accentLevel = addLevelChoices(
-        "Accent level",
-        project.metronomeAccentLevel,
-        [](auto& state, float value)
-        {
-            state.metronomeAccentLevel = value;
-        });
-    menu.addSubMenu(accentLevel.first, accentLevel.second);
+    menu.addItem("Metronome volume...", [this] { showMetronomeVolume(); });
 
     juce::PopupMenu clickOutputMenu;
     if (auto* device = currentAudioDevice())
@@ -11543,9 +11514,10 @@ void MainComponent::projectChanged(bool writeRecovery, bool markDirty)
             ? "Disable metronome"
             : "Enable metronome");
     metronomeButton.setTooltip(
-        project.metronomeEnabled
-            ? "Disable the metronome"
-            : "Enable the metronome");
+        (project.metronomeEnabled
+             ? juce::String("Disable the metronome")
+             : juce::String("Enable the metronome"))
+        + "; right-click for metronome volume");
     loopRangeButton.setTooltip(
         "Configure loop: " + juce::String(project.loopStartSeconds, 3) + " - "
         + juce::String(project.loopEndSeconds, 3) + " s ("

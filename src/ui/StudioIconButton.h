@@ -3,6 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <array>
+#include <functional>
 
 namespace studio
 {
@@ -137,6 +138,9 @@ public:
                      bool highlighted,
                      bool down) override;
     bool keyPressed(const juce::KeyPress& key) override;
+    void mouseDown(const juce::MouseEvent& event) override;
+
+    std::function<void()> onSecondaryClick;
 
 private:
     StudioIcon icon;
