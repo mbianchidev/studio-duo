@@ -1,6 +1,7 @@
 #pragma once
 
 #include "StudioIconButton.h"
+#include "PointerPressTracker.h"
 #include "InfoPanelComponent.h"
 #include "StudioPanControl.h"
 #include "StudioTheme.h"
@@ -457,6 +458,7 @@ private:
     MixExportSettings lastMixExportSettings;
     SpectrumExportSettings lastSpectrumExportSettings;
     ExportInputBlocker exportInputBlocker;
+    PointerPressTracker pointerPressTracker { *this };
     bool statusIsError = false;
     bool recordingFinalizationInProgress = false;
     bool playAfterRuntimeTransition = false;

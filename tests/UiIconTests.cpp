@@ -2,6 +2,7 @@
 #include "TestSuites.h"
 
 #include "ui/MetronomeVolumeComponent.h"
+#include "ui/PointerPressTracker.h"
 #include "ui/StudioIconButton.h"
 #include "ui/StudioPanControl.h"
 
@@ -97,6 +98,27 @@ void uiIconTests()
         expect(std::abs(changedLevel - 0.3f) < 0.0001f
                    && std::abs(changedAccent - 0.45f) < 0.0001f,
                "Changing accent volume reports both levels.");
+    }
+
+    {
+        juce::Component owner;
+        juce::Component pressed;
+        juce::Component untouched;
+        owner.addChildComponent(pressed);
+        owner.addChildComponent(untouched);
+        studio::PointerPressTracker tracker(owner);
+        expect(!tracker.pressedWithin(pressed),
+               "No control counts as pointer-pressed before any click.");
+        const auto now = juce::Time::getCurrentTime();
+        const juce::MouseEvent click(juce::Desktop::getInstance().getMainMouseSource(), {}, {},
+                                     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, &pressed, &pressed, now, {}, now, 1, false);
+        tracker.mouseDown(click);
+        expect(tracker.pressedWithin(pressed) && tracker.pressedWithin(owner)
+                   && !tracker.pressedWithin(untouched),
+               "A clicked control is recognised so Space stays a transport key instead of re-clicking it.");
+        tracker.clear();
+        expect(!tracker.pressedWithin(pressed),
+               "Keyboard navigation clears the pointer press so Space activates focused controls again.");
     }
 
     const auto leftPan = studio::studioPanGeometry(

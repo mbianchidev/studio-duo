@@ -296,9 +296,11 @@ bool MainComponent::handleWorkspaceKey(const juce::KeyPress& key)
 {
     if (!startupServicesAvailable)
         return false;
+    if (key.getKeyCode() == juce::KeyPress::tabKey)
+        pointerPressTracker.clear();
     if (key == juce::KeyPress::spaceKey)
         if (auto* button = dynamic_cast<juce::Button*>(juce::Component::getCurrentlyFocusedComponent());
-            button != nullptr && isParentOf(button))
+            button != nullptr && isParentOf(button) && !pointerPressTracker.pressedWithin(*button))
         {
             if (button->isEnabled())
                 button->triggerClick();

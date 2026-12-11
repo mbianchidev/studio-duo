@@ -125,9 +125,11 @@ DAWproject exchange, and Phase 5 mastering and release workflows.
 | Zoom timeline out or in | `Command/Ctrl+-` or `Command/Ctrl++` |
 | Reset timeline zoom | `Command/Ctrl+0` |
 
-Tab/Shift+Tab reach native controls. Return or Space activates focused icon
-buttons; Space activates a focused workspace button rather than unexpectedly
-starting playback. With timeline focus, Return seeks to the selected clip's
+Tab/Shift+Tab reach native controls. Return or Space activates icon buttons,
+workspace buttons, plug-in inserts, and the status panel reached with the
+keyboard. After you click a control with the mouse (for example mute, solo,
+arm, or an insert while listening), Space keeps playing and stopping the
+transport instead of activating that control again. With timeline focus, Return seeks to the selected clip's
 start or opens the selected track's name/color editor. Collapsed take lanes are
 skipped, clips are selected chronologically, and offscreen selections scroll
 into view. Shift+F10 uses the existing context actions without changing the

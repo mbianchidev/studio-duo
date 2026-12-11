@@ -50,5 +50,6 @@ private:
     bool displayedError = false;
     std::optional<std::uint64_t> displayedEntryId;
     std::uint64_t nextId = 1;
+    bool focusedByPointer = false;
 };
 }
