@@ -11,7 +11,7 @@ a reliable cross-platform DAW.
 3. Open an issue before large architectural changes or new dependencies.
 
 Coding agents start from [`AGENTS.md`](../AGENTS.md) (also loaded through
-`CLAUDE.md`), which links task-specific skills in `.claude/skills/` for builds
+`CLAUDE.md`), which links task-specific skills in `.agents/skills/` (`.claude/skills` is a symlink to it) for builds
 and tests, UI, the project model, and the audio engine. Keep them in sync when
 workflows or conventions change.
 

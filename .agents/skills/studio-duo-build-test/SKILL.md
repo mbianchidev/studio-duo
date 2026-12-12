@@ -62,7 +62,7 @@ Unknown suite names fail. Labels: `hardening`, `startup`, `suite`,
 
 ## CI
 
-`.github/workflows/ci.yml` builds `macos-latest`, `macos-26-intel`, and
+`.github/workflows/ci.yml` builds `macos-latest` and
 `windows-latest` with `fail-fast: true`, then a cross-platform exchange job.
 A cancelled job means a sibling failed or a newer push superseded the run; it
 is not a pass. Read the failing job log (`gh run view <id> --log-failed`), fix

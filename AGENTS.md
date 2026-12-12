@@ -29,7 +29,7 @@ ctest --test-dir build --build-config Release --parallel 4 --output-on-failure -
 
 The first configure fetches and patches pinned dependencies and takes a while;
 run long builds in the background. See
-[studio-duo-build-test](.claude/skills/studio-duo-build-test/SKILL.md).
+[studio-duo-build-test](.agents/skills/studio-duo-build-test/SKILL.md).
 
 ## Rules
 
@@ -44,16 +44,16 @@ run long builds in the background. See
   formats, or setup change. Keep `README.md` to orientation only.
 - Persisted format changes need a schema version bump and migration
   ([project format](docs/project-format.md#migrations)).
-- CI runs macOS (arm64 and Intel) and Windows with `fail-fast`; a cancelled
+- CI runs macOS (arm64) and Windows with `fail-fast`; a cancelled
   sibling job is not passing coverage.
 
 ## Repository skills
 
-Load the skill that matches the task from `.claude/skills/`:
+Load the skill that matches the task from `.agents/skills/`:
 
 | Skill | Use for |
 | --- | --- |
-| [studio-duo-build-test](.claude/skills/studio-duo-build-test/SKILL.md) | Configure, build, run or add tests, CI failures |
-| [studio-duo-ui](.claude/skills/studio-duo-ui/SKILL.md) | JUCE UI, transport controls, shortcuts, keyboard focus, popups |
-| [studio-duo-project-model](.claude/skills/studio-duo-project-model/SKILL.md) | Model fields, commands, persistence, schema versions, migrations |
-| [studio-duo-audio-engine](.claude/skills/studio-duo-audio-engine/SKILL.md) | Engine, real-time safety, recording, metronome, offline render |
+| [studio-duo-build-test](.agents/skills/studio-duo-build-test/SKILL.md) | Configure, build, run or add tests, CI failures |
+| [studio-duo-ui](.agents/skills/studio-duo-ui/SKILL.md) | JUCE UI, transport controls, shortcuts, keyboard focus, popups |
+| [studio-duo-project-model](.agents/skills/studio-duo-project-model/SKILL.md) | Model fields, commands, persistence, schema versions, migrations |
+| [studio-duo-audio-engine](.agents/skills/studio-duo-audio-engine/SKILL.md) | Engine, real-time safety, recording, metronome, offline render |

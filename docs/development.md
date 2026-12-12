@@ -106,8 +106,10 @@ Primary macOS CI and releases use Ninja, two build workers, and the same univers
 Release configuration. This exercises the release build and universal packaging
 on pull requests and lets tagged builds reuse matching completed compilation
 results from `main`.
-CI has no Intel runner: the x86_64 slice is compiled and packaged in the
-universal build, but tests run only on the ARM64 host.
+
+Note: x86_64 slice still compiled and packaged via the universal build, but tests
+now run on ARM64 only.
+
 The dependency cache is shared between those workflows and includes dependency
 patches plus the resolved compiler/SDK fingerprint in its key. This prevents
 cached JUCE helper build trees from retaining another toolchain's compiler paths.
