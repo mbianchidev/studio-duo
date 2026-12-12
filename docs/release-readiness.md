@@ -166,7 +166,7 @@ unqualified. HUI, MIDI learn and extender/layer support are not implemented;
 ordinary musical note/CC routing still cannot substitute for surface testing.
 
 The pinned public Surge XT VST3/CLAP software matrix now runs on native ARM64
-macOS, Intel macOS and hosted Windows x64, with Apple AUBandpass on macOS.
+macOS and hosted Windows x64, with Apple AUBandpass on macOS.
 It retains independent-state/concurrent-worker, declared-latency null,
 trusted-reference, nested-rack, auxiliary-route and effect recovery results.
 Per-state sidechain response skips remain explicit. These driver-free artifacts

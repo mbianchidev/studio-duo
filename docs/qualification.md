@@ -377,7 +377,7 @@ private files are removed. Only redacted reports/log tails and provenance remain
 under `evidence/`; truncated logs are marked. The runner checks actual null
 measurements, bus-route coverage and the requested clean candidate, not only pass
 labels. Without `--expected-sha` it explicitly labels the matrix a trial.
-CI runs this software matrix natively on ARM64 macOS, Intel macOS and Windows x64,
+CI runs this software matrix natively on ARM64 macOS and Windows x64,
 retaining `vendor-software-<OS>-<architecture>` artifacts. Hosted Windows Server
 is not Windows 10/11 device evidence. All matrix reports remain **not-qualified**:
 real interfaces, screen readers, licensed ARA, hang-during-capture and human

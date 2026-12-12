@@ -22,7 +22,6 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            primary: true
             python: python3
             test_executable: StudioDuoTests
             build_parallel: 2
@@ -38,25 +37,7 @@ jobs:
               -DCMAKE_C_COMPILER_LAUNCHER=ccache
               -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
             vendor_args: ""
-          - os: macos-26-intel
-            primary: false
-            python: python3
-            test_executable: StudioDuoTests
-            build_parallel: 2
-            test_parallel: 2
-            configure_args: >-
-              -G Ninja
-              -DCMAKE_BUILD_TYPE=Release
-              -DCMAKE_OSX_ARCHITECTURES=x86_64
-              -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
-              -DSTUDIO_DUO_NATIVE_TESTS=ON
-              -DCMAKE_C_COMPILER="$(xcrun --find clang)"
-              -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)"
-              -DCMAKE_C_COMPILER_LAUNCHER=ccache
-              -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-            vendor_args: ""
           - os: windows-latest
-            primary: true
             python: python
             test_executable: StudioDuoTests.exe
             build_parallel: 4
@@ -191,7 +172,6 @@ jobs:
           retention-days: 7
 
       - name: Create native exchange fixture
-        if: matrix.primary
         run: >
           cmake
           "-DTEST_BINARY=${{ github.workspace }}/build/StudioDuoTests_artefacts/Release/${{ matrix.test_executable }}"
@@ -199,7 +179,6 @@ jobs:
           -P cmake/StudioDuoExchangeFixture.cmake
 
       - name: Upload native exchange fixture
-        if: matrix.primary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-exchange-${{ runner.os }}
@@ -208,7 +187,7 @@ jobs:
           retention-days: 7
 
       - name: Validate macOS packages and installed startup
-        if: runner.os == 'macOS' && matrix.primary
+        if: runner.os == 'macOS'
         shell: bash
         timeout-minutes: 10
         run: |
@@ -219,7 +198,7 @@ jobs:
             build/phase6-packages --universal
 
       - name: Upload macOS test packages
-        if: always() && runner.os == 'macOS' && matrix.primary
+        if: always() && runner.os == 'macOS'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-test-packages
