@@ -199,7 +199,7 @@ bool MainComponent::executeWorkspaceCommand(juce::CommandID id)
         case Command::exportSpectrumGif: beginExportSpectrumGif(); break;
         case Command::undo: undo(); break;
         case Command::redo: redo(); break;
-        case Command::playPause: toggleTransportShortcut(); break;
+        case Command::playPause: togglePlayback(); break;
         case Command::stop: stopTransportAndRecording(); break;
         case Command::record: toggleRecording(); break;
         case Command::focusTimeline: timeline.grabKeyboardFocus(); break;
@@ -296,9 +296,11 @@ bool MainComponent::handleWorkspaceKey(const juce::KeyPress& key)
 {
     if (!startupServicesAvailable)
         return false;
+    if (key.getKeyCode() == juce::KeyPress::tabKey)
+        pointerPressTracker.clear();
     if (key == juce::KeyPress::spaceKey)
         if (auto* button = dynamic_cast<juce::Button*>(juce::Component::getCurrentlyFocusedComponent());
-            button != nullptr && isParentOf(button))
+            button != nullptr && isParentOf(button) && !pointerPressTracker.pressedWithin(*button))
         {
             if (button->isEnabled())
                 button->triggerClick();

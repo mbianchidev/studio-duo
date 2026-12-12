@@ -538,6 +538,7 @@ StudioIconButton::StudioIconButton(StudioIcon initialIcon,
     setAccessibleLabel(std::move(accessibleLabel));
     setTooltip(tooltip.isNotEmpty() ? tooltip : getTitle());
     setWantsKeyboardFocus(true);
+    setMouseClickGrabsKeyboardFocus(false);
 }
 
 void StudioIconButton::setIcon(StudioIcon nextIcon)
@@ -587,6 +588,16 @@ bool StudioIconButton::keyPressed(const juce::KeyPress& key)
         return true;
     }
     return juce::TextButton::keyPressed(key);
+}
+
+void StudioIconButton::mouseDown(const juce::MouseEvent& event)
+{
+    if (onSecondaryClick && isEnabled() && event.mods.isPopupMenu())
+    {
+        onSecondaryClick();
+        return;
+    }
+    juce::TextButton::mouseDown(event);
 }
 
 void StudioIconButton::paintButton(juce::Graphics& graphics,

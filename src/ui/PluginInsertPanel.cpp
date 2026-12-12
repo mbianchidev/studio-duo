@@ -523,12 +523,18 @@ void PluginInsertPanel::showInsertMenu()
 
 bool PluginInsertPanel::InsertTree::keyPressed(const juce::KeyPress& key)
 {
+    if (key.getKeyCode() != juce::KeyPress::spaceKey)
+        pointerPresses.clear();
     if (key == juce::KeyPress(juce::KeyPress::F10Key, juce::ModifierKeys::shiftModifier, 0))
         owner.showInsertMenu();
     else if (key == juce::KeyPress(juce::KeyPress::returnKey))
         owner.openSelected();
     else if (key == juce::KeyPress(juce::KeyPress::spaceKey))
+    {
+        if (pointerPresses.pressedWithin(*this))
+            return false;
         owner.bypassSelected();
+    }
     else if (key == juce::KeyPress(juce::KeyPress::deleteKey)
              || key == juce::KeyPress(juce::KeyPress::backspaceKey))
         owner.removeSelected();

@@ -585,6 +585,9 @@ target_sources(
         src/ui/SpectrumExportOptionsComponent.h
         src/ui/TransportSettingsComponent.cpp
         src/ui/TransportSettingsComponent.h
+        src/ui/MetronomeVolumeComponent.cpp
+        src/ui/MetronomeVolumeComponent.h
+        src/ui/PointerPressTracker.h
         src/ui/UserGuideComponent.cpp
         src/ui/UserGuideComponent.h
         src/ui/NumericInput.h
@@ -1145,6 +1148,9 @@ if(STUDIO_DUO_BUILD_TESTS)
             tests/StudioOneProjectTests.cpp
             src/ui/TransportSettingsComponent.cpp
             src/ui/TransportSettingsComponent.h
+            src/ui/MetronomeVolumeComponent.cpp
+            src/ui/MetronomeVolumeComponent.h
+            src/ui/PointerPressTracker.h
             src/ui/NumericInput.h
             src/ui/AudioExportOptionsComponent.cpp
             src/ui/AudioExportOptionsComponent.h

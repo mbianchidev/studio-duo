@@ -452,12 +452,16 @@ void InfoPanelComponent::paint(juce::Graphics& graphics)
 void InfoPanelComponent::mouseDown(
     const juce::MouseEvent&)
 {
+    focusedByPointer = true;
     showHistory();
 }
 
 bool InfoPanelComponent::keyPressed(
     const juce::KeyPress& key)
 {
+    if (key == juce::KeyPress::spaceKey && focusedByPointer)
+        return false;
+    focusedByPointer = false;
     if (key == juce::KeyPress::returnKey
         || key == juce::KeyPress::spaceKey)
     {
