@@ -38,6 +38,8 @@ updates are not automatically merged.
 Dependabot does not manage the native `FetchContent` pins in `CMakeLists.txt`.
 Review those dependencies manually, including compatibility, versioned source
 patches, licenses, and redistributed rebuilding materials when changing a pin.
+[Upstreaming dependency patches](upstream-patches.md) tracks which local
+patches are still needed and holds the versions prepared for each upstream.
 Alerts only cover dependencies that GitHub can recognize in its dependency
 graph; enabling alerts does not imply complete native C++ dependency coverage.
 
