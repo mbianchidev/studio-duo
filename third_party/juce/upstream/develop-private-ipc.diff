@@ -1,0 +1,15 @@
+diff --git a/modules/juce_core/native/juce_NamedPipe_posix.cpp b/modules/juce_core/native/juce_NamedPipe_posix.cpp
+index 2577fc6..e330080 100644
+--- a/modules/juce_core/native/juce_NamedPipe_posix.cpp
++++ b/modules/juce_core/native/juce_NamedPipe_posix.cpp
+@@ -285,7 +285,9 @@ bool NamedPipe::openInternal (const String& pipeName, bool createPipe, bool must
+     auto file = pipeName;
+ 
+     if (! File::isAbsolutePath (file))
+-        file = "/tmp/" + File::createLegalFileName (file);
++        file = File (SystemStats::getEnvironmentVariable ("TMPDIR", "/tmp"))
++                   .getChildFile (File::createLegalFileName (file))
++                   .getFullPathName();
+ 
+     pimpl.reset (new Pimpl (file, createPipe));
+    #endif

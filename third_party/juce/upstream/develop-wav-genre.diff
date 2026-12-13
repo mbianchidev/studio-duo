@@ -1,0 +1,12 @@
+diff --git a/modules/juce_audio_formats/codecs/juce_WavAudioFormat.cpp b/modules/juce_audio_formats/codecs/juce_WavAudioFormat.cpp
+index 53d511f..a19f55f 100644
+--- a/modules/juce_audio_formats/codecs/juce_WavAudioFormat.cpp
++++ b/modules/juce_audio_formats/codecs/juce_WavAudioFormat.cpp
+@@ -707,6 +707,7 @@ namespace WavFileHelpers
+             WavAudioFormat::riffInfoFirstLanguage,
+             WavAudioFormat::riffInfoFourthLanguage,
+             WavAudioFormat::riffInfoGenre,
++            "IGNR",
+             WavAudioFormat::riffInfoKeywords,
+             WavAudioFormat::riffInfoLanguage,
+             WavAudioFormat::riffInfoLength,

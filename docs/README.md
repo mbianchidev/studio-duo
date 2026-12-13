@@ -25,6 +25,8 @@
   and the candidate evidence integrity gate
 - [Native project format](project-format.md): version 12 package layout,
   generations, schemas, state hashes, recovery, and migrations
+- [Upstreaming dependency patches](upstream-patches.md): local patch status,
+  upstream-ready submission files, and when a local patch can be retired
 - [Contributing](contributing.md): coding expectations and pull-request workflow
 - [Website](website.md): static product site, screenshots, browser checks, and
   GitHub Pages deployment

@@ -1,0 +1,41 @@
+diff --git a/modules/juce_events/interprocess/juce_InterprocessConnection.cpp b/modules/juce_events/interprocess/juce_InterprocessConnection.cpp
+index eb91f47..c3ea24f 100644
+--- a/modules/juce_events/interprocess/juce_InterprocessConnection.cpp
++++ b/modules/juce_events/interprocess/juce_InterprocessConnection.cpp
+@@ -218,6 +218,7 @@ bool InterprocessConnection::sendMessage (const MemoryBlock& message)
+     messageData.copyFrom (messageHeader, 0, sizeof (messageHeader));
+     messageData.copyFrom (message.getData(), sizeof (messageHeader), message.getSize());
+ 
++    const ScopedLock messageLock (messageWriteLock);
+     return writeData (messageData.getData(), (int) messageData.getSize()) == (int) messageData.getSize();
+ }
+ 
+@@ -380,8 +381,14 @@ bool InterprocessConnection::readNextMessage()
+                 bytesInMessage -= bytesIn;
+             }
+ 
+-            if (bytesRead >= 0)
+-                deliverDataInt (messageData);
++            if (bytesInMessage != 0)
++            {
++                deletePipeAndSocket();
++                connectionLostInt();
++                return false;
++            }
++
++            deliverDataInt (messageData);
+         }
+ 
+         return true;
+diff --git a/modules/juce_events/interprocess/juce_InterprocessConnection.h b/modules/juce_events/interprocess/juce_InterprocessConnection.h
+index de6e0f9..58427d6 100644
+--- a/modules/juce_events/interprocess/juce_InterprocessConnection.h
++++ b/modules/juce_events/interprocess/juce_InterprocessConnection.h
+@@ -204,6 +204,7 @@ public:
+ private:
+     //==============================================================================
+     ReadWriteLock pipeAndSocketLock;
++    CriticalSection messageWriteLock;
+     std::unique_ptr<StreamingSocket> socket;
+     std::unique_ptr<NamedPipe> pipe;
+     bool callbackConnectionState = false;
