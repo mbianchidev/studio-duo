@@ -1,8 +1,4 @@
-import '@fontsource/barlow-condensed/latin-700.css';
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-500.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import './style.css';
+import './styles.js';
 
 const dialog = document.querySelector('.screenshot-dialog');
 const image = document.querySelector('.dialog-image');
