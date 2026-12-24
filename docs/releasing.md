@@ -143,7 +143,10 @@ The installer embeds the current Microsoft Visual C++ x64 Redistributable, verif
 Microsoft signature while packaging, and installs it only when the installed
 runtime is older. The publication job generates `update-manifest.json` from the
 finished macOS updater ZIP and Windows installer, including their exact release
-URLs, byte sizes, and SHA-256 checksums. GitHub automatically generates release
+URLs, byte sizes, and SHA-256 checksums. Those URLs keep the original
+`mbianchidev/studio-duo` owner because version 1.8.0 and older reject any other
+one, and GitHub redirects them once the repository moves to `synctune-music`.
+Newer versions accept both owners. GitHub automatically generates release
 notes from the merged changes since the previous tag.
 
 Publication downloads only artifacts matching `*-release` and uploads an explicit

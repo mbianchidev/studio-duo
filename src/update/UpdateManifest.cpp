@@ -1,11 +1,35 @@
 #include "UpdateManifest.h"
 
+#include <algorithm>
+#include <array>
 #include <limits>
 
 namespace studio
 {
 namespace
 {
+// The repository moves from mbianchidev to synctune-music. Accept exactly these
+// two owners, so installed copies keep updating before and after the transfer.
+constexpr std::array trustedRepositories {
+    "mbianchidev/studio-duo",
+    "synctune-music/studio-duo"
+};
+
+bool isTrustedReleasePath(
+    const juce::String& path,
+    const juce::String& suffix,
+    bool exact)
+{
+    return std::any_of(
+        trustedRepositories.begin(),
+        trustedRepositories.end(),
+        [&](const char* repository)
+        {
+            const auto expected = repository + ("/releases/" + suffix);
+            return exact ? path == expected : path.startsWith(expected);
+        });
+}
+
 bool numericValue(const juce::var& value)
 {
     return value.isInt() || value.isInt64() || value.isDouble();
@@ -43,8 +67,8 @@ bool validReleaseNotesUrl(
     return url.isWellFormed()
         && url.getScheme().equalsIgnoreCase("https")
         && url.getDomain().equalsIgnoreCase("github.com")
-        && url.getSubPath(false)
-            == "mbianchidev/studio-duo/releases/tag/v" + version;
+        && isTrustedReleasePath(
+            url.getSubPath(false), "tag/v" + version, true);
 }
 }
 
@@ -154,8 +178,8 @@ bool isTrustedStudioDuoReleaseUrl(const juce::String& urlText)
     return url.isWellFormed()
         && url.getScheme().equalsIgnoreCase("https")
         && url.getDomain().equalsIgnoreCase("github.com")
-        && url.getSubPath(false).startsWith(
-            "mbianchidev/studio-duo/releases/download/v");
+        && isTrustedReleasePath(
+            url.getSubPath(false), "download/v", false);
 }
 
 std::optional<UpdateRelease> parseUpdateManifest(
@@ -232,12 +256,11 @@ std::optional<UpdateRelease> parseUpdateManifest(
     const auto expectedFileName =
         expectedUpdateAssetFileName(platform, release.version);
     const juce::URL assetUrl(release.asset.url);
-    const auto expectedPathPrefix =
-        "mbianchidev/studio-duo/releases/download/v"
-        + release.version
-        + "/";
     if (!isTrustedStudioDuoReleaseUrl(release.asset.url)
-        || !assetUrl.getSubPath(false).startsWith(expectedPathPrefix))
+        || !isTrustedReleasePath(
+            assetUrl.getSubPath(false),
+            "download/v" + release.version + "/",
+            false))
     {
         error = "The update manifest contains an untrusted package URL.";
         return std::nullopt;
