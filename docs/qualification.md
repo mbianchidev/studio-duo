@@ -1,11 +1,11 @@
 # Candidate qualification procedures
 
-This runbook covers [#59](https://github.com/mbianchidev/studio-duo/issues/59),
-[#58](https://github.com/mbianchidev/studio-duo/issues/58),
-[#55](https://github.com/mbianchidev/studio-duo/issues/55), and
-[#60](https://github.com/mbianchidev/studio-duo/issues/60), plus
-[#56](https://github.com/mbianchidev/studio-duo/issues/56) distribution and
-[#57](https://github.com/mbianchidev/studio-duo/issues/57) trusted references.
+This runbook covers [#59](https://github.com/synctune-music/studio-duo/issues/59),
+[#58](https://github.com/synctune-music/studio-duo/issues/58),
+[#55](https://github.com/synctune-music/studio-duo/issues/55), and
+[#60](https://github.com/synctune-music/studio-duo/issues/60), plus
+[#56](https://github.com/synctune-music/studio-duo/issues/56) distribution and
+[#57](https://github.com/synctune-music/studio-duo/issues/57) trusted references.
 It is not their sign-off. Actual hardware, approved vendor processors, VoiceOver
 and NVDA, and supported physical testing systems remain mandatory. Never
 reinterpret a short fixture, virtual device, headless callback, or component

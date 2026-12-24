@@ -267,7 +267,7 @@ AGPLv3 repository. Paid products remain separate standard plugins.
 
 ## Scream Forge integration
 
-[Scream Forge](https://github.com/mbianchidev/scream-forge) is the preferred
+[Scream Forge](https://github.com/synctune-music/scream-forge) is the preferred
 paid vocal processor, but Studio Duo does not require it.
 
 Integration uses public plugin standards:
@@ -546,7 +546,7 @@ not complete merely because an application version or tag starts with `1`.
 
 - Large-session performance work
 - Coordinated startup progress, safe-start recovery, and redacted diagnostics
-  ([tracking issue](https://github.com/mbianchidev/studio-duo/issues/14))
+  ([tracking issue](https://github.com/synctune-music/studio-duo/issues/14))
 - Accessibility and complete keyboard operation
 - Cross-platform project exchange
 - Plugin and hardware compatibility passes

@@ -4,10 +4,10 @@
   <img src="assets/branding/studio-duo-logo.svg" alt="Studio Duo" width="720">
 </p>
 
-[![CI](https://github.com/mbianchidev/studio-duo/actions/workflows/ci.yml/badge.svg)](https://github.com/mbianchidev/studio-duo/actions/workflows/ci.yml)
+[![CI](https://github.com/synctune-music/studio-duo/actions/workflows/ci.yml/badge.svg)](https://github.com/synctune-music/studio-duo/actions/workflows/ci.yml)
 
 [Website](https://studio-duo.synctune.it/) ·
-[Download](https://github.com/mbianchidev/studio-duo/releases/latest) ·
+[Download](https://github.com/synctune-music/studio-duo/releases/latest) ·
 [User guide](docs/user-guide.md) ·
 [Build from source](#build-from-source) ·
 [AI policy](#ai-policy) ·
@@ -116,7 +116,7 @@ distributions is beyond the available time of the one-person development team.
 
 ## Install
 
-Get the [latest release](https://github.com/mbianchidev/studio-duo/releases/latest);
+Get the [latest release](https://github.com/synctune-music/studio-duo/releases/latest);
 developer tools are not needed to run a published build. Download the package
 for your platform and `SHA256SUMS.txt` from the same release, and verify the
 package's SHA-256 checksum before installing.
@@ -128,7 +128,7 @@ Open the DMG and drag **Studio Duo.app** into **Applications** first
 not Apple-notarized, so Gatekeeper may block the first launch.
 
 Only continue if you trust the download from the
-[official GitHub release](https://github.com/mbianchidev/studio-duo/releases/latest)
+[official GitHub release](https://github.com/synctune-music/studio-duo/releases/latest)
 and have verified its SHA-256 checksum against `SHA256SUMS.txt` from that
 release. If macOS blocks the installed app, open **Terminal** and run:
 
@@ -207,7 +207,7 @@ to run the application. CMake fetches pinned native dependencies during
 configuration, so the first configuration needs network access.
 
 ```sh
-git clone https://github.com/mbianchidev/studio-duo.git
+git clone https://github.com/synctune-music/studio-duo.git
 cd studio-duo
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTUDIO_DUO_BUILD_TESTS=ON
 cmake --build build --config Release --parallel 2
@@ -277,7 +277,7 @@ it. You must be able to explain what the code does and why it is needed.
 Focused contributions are welcome. Read the [contributing guide](docs/contributing.md)
 for build/test commands, real-time audio rules, dependency expectations, and
 the pull-request workflow. Open an
-[issue](https://github.com/mbianchidev/studio-duo/issues) before large
+[issue](https://github.com/synctune-music/studio-duo/issues) before large
 architectural changes or new dependencies.
 
 ## Website

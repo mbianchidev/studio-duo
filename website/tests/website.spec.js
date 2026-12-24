@@ -36,7 +36,7 @@ test('section navigation and download links point to working destinations', asyn
   await expect(page.getByRole('heading', { name: 'Record, edit, mix, and master.' })).toBeInViewport();
   await page.getByRole('link', { name: 'Download for macOS or Windows' }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('link', { name: 'Download for macOS or Windows' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/studio-duo/releases/latest');
+    'href', 'https://github.com/synctune-music/studio-duo/releases/latest');
 });
 
 test('macOS first-launch help targets only the trusted installed app', async ({ page }) => {
@@ -96,7 +96,7 @@ test('content and the screenshot fallback work without JavaScript', async ({ bro
     await expect(page.getByRole('heading', { name: 'Download Studio Duo.' })).toBeAttached();
     await expect(page.locator('#spectrum-export')).toContainText('GIFs contain no audio');
     await expect(page.getByRole('link', { name: 'Export a spectrum GIF' })).toHaveAttribute(
-      'href', 'https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#spectrum-gif-export');
+      'href', 'https://github.com/synctune-music/studio-duo/blob/main/docs/user-guide.md#spectrum-gif-export');
     await expect(page.getByRole('link', { name: 'Customize shortcuts and macros' })).toBeAttached();
     await expect(page.locator('#support-tools')).toContainText('offline');
     const help = page.locator('#macos-first-launch');
@@ -159,10 +159,10 @@ test('platform expectations, built-in features, and partner tools are explicit',
   await expect(page.locator('#system-requirements')).toContainText('Windows 10 or 11');
   await expect(page.locator('#system-requirements')).toContainText('Visual C++ x64 Runtime');
   await expect(page.locator('#system-requirements')).toContainText('Linux is unsupported');
-  await expect(page.locator('a[href*="github.com/mbianchidev/scream-forge"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="github.com/synctune-music/scream-forge"]')).toHaveCount(0);
   await expect(page.locator('#scream-forge-contact')).toHaveAttribute('href', /^mailto:[^@\s]+@[^@\s]+$/);
   await expect(page.getByRole('link', { name: 'Explore Track2Stem' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/track2stem');
+    'href', 'https://github.com/synctune-music/track2stem');
   await expect(page.locator('.partner-tools')).toContainText('not inside Studio Duo');
 });
 
@@ -177,7 +177,7 @@ test('spectrum GIF export explains cover-video overlays and links to its guide',
   await expect(spectrum).toContainText('GIFs contain no audio');
   await expect(spectrum).toContainText('video editor');
   await expect(spectrum.getByRole('link', { name: 'Export a spectrum GIF' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#spectrum-gif-export');
+    'href', 'https://github.com/synctune-music/studio-duo/blob/main/docs/user-guide.md#spectrum-gif-export');
   await spectrum.scrollIntoViewIfNeeded();
   await page.evaluate(() => document.fonts.ready);
   expect(await spectrum.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -191,14 +191,14 @@ test('implemented workflow features are discoverable with their limits', async (
   await expect(printing).toContainText('Bounce');
   await expect(printing).toContainText('Unfreeze');
   await expect(printing.getByRole('link', { name: 'Print clips and freeze tracks' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#clip-fx-bounce-and-freeze');
+    'href', 'https://github.com/synctune-music/studio-duo/blob/main/docs/user-guide.md#clip-fx-bounce-and-freeze');
   const workflow = page.locator('#workflow-tools');
   await expect(workflow).toContainText('shortcuts');
   await expect(workflow).toContainText('macros');
   await expect(workflow).toContainText('four dark themes');
   await expect(workflow).toContainText('not operating-system scripts');
   await expect(workflow.getByRole('link', { name: 'Customize shortcuts and macros' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#custom-shortcuts-and-workflow-macros');
+    'href', 'https://github.com/synctune-music/studio-duo/blob/main/docs/user-guide.md#custom-shortcuts-and-workflow-macros');
   await expect(page.locator('#record')).toContainText('folders');
   await expect(page.locator('#record')).toContainText('deactivate');
   await expect(page.locator('#drums')).toContainText('recent MIDI performance');
@@ -207,7 +207,7 @@ test('implemented workflow features are discoverable with their limits', async (
   await expect(page.locator('#mix')).toContainText('exact automation point');
   await expect(page.locator('#mix')).toContainText('Mackie Control');
   await expect(page.getByRole('link', { name: 'Set up a control surface' })).toHaveAttribute(
-    'href', 'https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#mackie-control-surfaces');
+    'href', 'https://github.com/synctune-music/studio-duo/blob/main/docs/user-guide.md#mackie-control-surfaces');
   await expect(page.locator('#project-exchange')).toContainText('.song');
   await expect(page.locator('#project-exchange')).toContainText('recovery points');
   await expect(page.locator('#project-exchange')).toContainText('compatibility reports');

@@ -200,7 +200,7 @@ they are not released-app/clean-machine qualification. See the
 ## Install released artifacts
 
 Download artifacts from the repository's
-[Releases](https://github.com/mbianchidev/studio-duo/releases) page.
+[Releases](https://github.com/synctune-music/studio-duo/releases) page.
 Verify the download against `SHA256SUMS.txt` from the same release before
 installation.
 

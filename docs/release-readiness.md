@@ -1,6 +1,6 @@
 # Release readiness and Phase 6 qualification
 
-[Phase 6](https://github.com/mbianchidev/studio-duo/issues/7) is a qualification
+[Phase 6](https://github.com/synctune-music/studio-duo/issues/7) is a qualification
 milestone, not a version-number check. A published `1.x` tag does not establish
 that the complete version 1.0 exit criteria have passed. Keep the tracker open
 until the exact release candidate has both automated and hands-on evidence.
@@ -130,12 +130,12 @@ personal paths, customer sessions, license material, and signing credentials.
 
 | Qualification | Required coverage | Blocking issue |
 | --- | --- | --- |
-| Realistic performance | Full-length multitrack/multi-song sessions, CPU deadlines, peak memory, disk, UI, graph edits, and rendering on all supported architectures | [#59](https://github.com/mbianchidev/studio-duo/issues/59) |
-| Physical hardware | macOS ARM64/Intel CoreAudio; Windows 10/11 x64 ASIO/fallback; audio/MIDI, professional I/O, control surfaces, calibrated reamp alignment | [#58](https://github.com/mbianchidev/studio-duo/issues/58) |
-| Vendor processors | VST3/CLAP on both platforms, AU on macOS, ARA 2, state/editors/routing, latency/automation/nulls, crash/hang recovery | [#55](https://github.com/mbianchidev/studio-duo/issues/55) |
-| Accessibility | Keyboard-only full production workflow, VoiceOver/NVDA, focus restoration, magnification/high DPI, themes/contrast, and drag alternatives | [#60](https://github.com/mbianchidev/studio-duo/issues/60) |
-| Distribution | Clean supported OS installs, production signing/trust and Gatekeeper policy, **different-version** upgrades, actual updater interruption/rollback, clean uninstall/reinstall | [#56](https://github.com/mbianchidev/studio-duo/issues/56) |
-| Trusted references | Independent BS.1770/R128/true-peak measurements, external DDP verification, and external-DAW interchange/visible unsupported-data reports | [#57](https://github.com/mbianchidev/studio-duo/issues/57) |
+| Realistic performance | Full-length multitrack/multi-song sessions, CPU deadlines, peak memory, disk, UI, graph edits, and rendering on all supported architectures | [#59](https://github.com/synctune-music/studio-duo/issues/59) |
+| Physical hardware | macOS ARM64/Intel CoreAudio; Windows 10/11 x64 ASIO/fallback; audio/MIDI, professional I/O, control surfaces, calibrated reamp alignment | [#58](https://github.com/synctune-music/studio-duo/issues/58) |
+| Vendor processors | VST3/CLAP on both platforms, AU on macOS, ARA 2, state/editors/routing, latency/automation/nulls, crash/hang recovery | [#55](https://github.com/synctune-music/studio-duo/issues/55) |
+| Accessibility | Keyboard-only full production workflow, VoiceOver/NVDA, focus restoration, magnification/high DPI, themes/contrast, and drag alternatives | [#60](https://github.com/synctune-music/studio-duo/issues/60) |
+| Distribution | Clean supported OS installs, production signing/trust and Gatekeeper policy, **different-version** upgrades, actual updater interruption/rollback, clean uninstall/reinstall | [#56](https://github.com/synctune-music/studio-duo/issues/56) |
+| Trusted references | Independent BS.1770/R128/true-peak measurements, external DDP verification, and external-DAW interchange/visible unsupported-data reports | [#57](https://github.com/synctune-music/studio-duo/issues/57) |
 
 The accepted design explicitly allows opt-in ARA/trusted in-process modes with
 reduced crash isolation. Sandbox fixture success cannot establish containment

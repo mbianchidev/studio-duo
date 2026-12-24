@@ -94,7 +94,7 @@ function Invoke-CodeSigning {
         '/p', $CertificatePassword,
         '/fd', 'SHA256',
         '/d', 'Studio Duo',
-        '/du', 'https://github.com/mbianchidev/studio-duo'
+        '/du', 'https://github.com/synctune-music/studio-duo'
     )
     if (-not [string]::IsNullOrWhiteSpace($TimestampUrl)) {
         $signArguments += @(
