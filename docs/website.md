@@ -71,6 +71,7 @@ checks the production site, and uploads only `website/dist/`. CI installs
 Chromium's headless shell and its system dependencies, not the unused headed
 browser. All four viewport projects still run with the same two-worker limit;
 local headed-browser installation remains available for interactive debugging.
+The app CI in `ci.yml` skips changes that touch only the website or Markdown.
 Pull requests validate and upload an artifact but cannot deploy. A website change
 merged into `main` deploys to the `github-pages` environment; a manual workflow run
 on `main` also deploys. A run on another branch only validates. The deploy job

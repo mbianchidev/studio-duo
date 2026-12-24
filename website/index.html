@@ -68,7 +68,7 @@
           </div>
           <div class="section-copy">
             <p>Studio Duo's goal is to let a musician record and finish a song in one local application. It has multitrack audio, MIDI, mixing, and album mastering, with tools aimed at metal production.</p>
-            <p>It is a smaller, actively developed project. It does less than the established full DAWs below and has far less real-world testing. The focus is linked performance edits, drum programming, DI tracks, and reamping, not a claim of feature parity.</p>
+            <p>It is a smaller, actively developed project. It does less than the established full DAWs below and has far less real-world testing. The focus is linked performance edits, drum programming, DI tracks, and reamping.</p>
           </div>
         </div>
         <div class="values">
@@ -95,7 +95,7 @@
         <div class="wrap feature-heading">
           <p class="eyebrow">Inside the studio</p>
           <h2 id="features-title">Tools for<br>metal sessions.</h2>
-          <p>Linked multitrack edits, live MIDI drums, reamp paths, parallel racks, and spectrum GIFs for cover videos. These are the workflows Studio Duo focuses on.</p>
+          <p>Linked multitrack edits, live MIDI drums, reamp paths, parallel racks, and spectrum GIFs for cover videos.</p>
         </div>
 
         <article class="feature-row wrap" id="record">
@@ -142,7 +142,7 @@
                 <img src="./images/drum-geometry.webp" width="2200" height="860" loading="lazy" decoding="async" alt="Drum geometry view of a double-kick groove: kick, snare, hi-hat, and crash notes form concentric colored rings, with 46 hits and a playback sweep.">
                 <span class="enlarge-label" aria-hidden="true">View the rhythm rings &#8599;</span>
               </a>
-              <figcaption><span>Each ring is a drum voice. Dot size represents velocity.</span><span>Native preview / synthetic MIDI pattern</span></figcaption>
+              <figcaption><span>Each ring is a drum voice. Dot size represents velocity.</span><span>Drum geometry view</span></figcaption>
             </figure>
           </div>
         </article>
@@ -220,16 +220,16 @@
         <section class="partner-tools wrap" aria-labelledby="partner-title">
           <p class="eyebrow">Partner tools</p>
           <h3 id="partner-title">Other projects by mbianchidev.</h3>
-          <p>These are separate, optional tools. Studio Duo does not depend on either project.</p>
+          
           <div class="partner-grid">
             <article>
               <h4>ScreamForge</h4>
-              <p>A partner VST3 vocal processor for metal and metalcore, developed by mbianchidev. It has a reorderable processing chain, voice effects, and monophonic pitch editing. An Audio Unit version is available on macOS. The repository is private.</p>
+              <p>A partner VST3 vocal processor for metal and metalcore, developed by mbianchidev. It has a reorderable processing chain, voice effects, and monophonic pitch editing. An Audio Unit version is available on macOS.</p>
               <a class="text-link" id="scream-forge-contact" href="mailto:black.corekid00@gmail.com">Email black.corekid00@gmail.com about ScreamForge <span aria-hidden="true">&#8599;</span></a>
             </article>
             <article>
               <h4>Track2Stem</h4>
-              <p>Track2Stem separates existing audio into vocals, drums, bass, and other stems with Demucs. The AI-powered separation runs in that separate project, not inside Studio Duo. Import the resulting stems as audio tracks.</p>
+              <p>Track2Stem separates existing audio into vocals, drums, bass, and other stems with Demucs. Its AI models run in Track2Stem, not inside Studio Duo. Import the resulting stems as audio tracks.</p>
               <a class="text-link" href="https://github.com/mbianchidev/track2stem">Explore Track2Stem <span aria-hidden="true">&#8599;</span></a>
             </article>
           </div>
@@ -241,12 +241,12 @@
         <h2 id="comparison-title">Compare the tools<br>feature by feature.</h2>
         <div class="comparison-intro">
           <p>Studio Duo can record and edit audio, write MIDI, mix, and sequence an album for mastering. It does less than the established full DAWs here. It has a smaller toolset, less production testing, and one developer.</p>
-          <p>This compares Fender Studio Pro, formerly Studio One, Ableton Live 12 Suite, Pro Tools Studio, REAPER 7, and FL Studio Producer Edition. It is not a speed or reliability benchmark. Other editions have different tools and license terms.</p>
+          <p>This compares Fender Studio Pro, formerly Studio One, Ableton Live 12 Suite, Pro Tools Studio, REAPER 7, and FL Studio Producer Edition. Other editions have different tools and license terms.</p>
         </div>
         <p class="small-note" id="comparison-scroll-note">On a small screen, scroll the table sideways. Keyboard users can focus it and use the arrow keys.</p>
         <div class="comparison-scroll" role="region" aria-label="DAW comparison, scroll horizontally" aria-describedby="comparison-scroll-note" tabindex="0">
           <table>
-            <caption>Selected features, not a claim of equal depth or reliability. Plug-in formats and built-in tools are examples, not exhaustive lists. AU is macOS-only; available formats vary by platform. Sources checked 12 October 2026.</caption>
+            <caption>Plug-in formats and built-in tools are examples. AU is macOS-only; available formats vary by platform. Sources checked 12 October 2026.</caption>
             <thead>
               <tr>
                 <th scope="col">Feature</th>
@@ -382,13 +382,13 @@
               <p class="small-note"><a class="inline-link" href="https://github.com/mbianchidev/studio-duo/blob/main/docs/user-guide.md#update-studio-duo">Manage recovery preferences and updates.</a></p>
             </article>
             <article>
-              <h3>Read the product decisions.</h3>
+              <h3>How it is designed.</h3>
               <p>The design document explains the roadmap, project formats, plug-in isolation, and audio-thread rules. Real-time audio safety takes priority over appearance.</p>
               <a class="text-link" href="https://github.com/mbianchidev/studio-duo/blob/main/docs/design.md">Read the product design <span aria-hidden="true">&#8599;</span></a>
             </article>
             <article>
               <h3>Report bugs or contribute.</h3>
-              <p>A reproducible bug report helps more than a vague promise of stability. Include the steps, platform, and relevant logs. Documentation and code contributions are welcome.</p>
+              <p>When you report a bug, include the steps, platform, and relevant logs. Documentation and code contributions are welcome.</p>
               <a class="text-link" href="https://github.com/mbianchidev/studio-duo/blob/main/docs/contributing.md">Contribution guide <span aria-hidden="true">&#8599;</span></a>
             </article>
           </div>
@@ -432,11 +432,11 @@
                 <li>Microsoft Visual C++ x64 Runtime, included by the installer</li>
                 <li>ASIO-compatible interface and driver, or Windows Audio fallback</li>
               </ul>
-              <p>CI builds and checks do not replace physical Windows audio-device testing.</p>
+              <p>Not yet tested with physical audio devices on Windows.</p>
             </article>
           </div>
           <p class="linux-note"><strong>Linux is unsupported.</strong> I do not have the time to support its audio-driver integrations and distribution differences.</p>
-          <p class="small-note">RAM, storage, and CPU needs depend on your media, track count, and plug-ins. I have not validated fixed performance minima.</p>
+          <p class="small-note">RAM, storage, and CPU needs depend on your media, track count, and plug-ins. I have no tested minimum specs yet.</p>
         </div>
       </section>
     </main>
@@ -451,6 +451,7 @@
         <a href="https://github.com/mbianchidev/studio-duo">GitHub</a>
         <a href="https://github.com/mbianchidev/studio-duo/issues">Report an issue</a>
         <a href="https://github.com/mbianchidev/studio-duo/blob/main/LICENSE">AGPLv3</a>
+        <a href="/privacy">Privacy and cookies</a>
       </nav>
     </footer>
 
