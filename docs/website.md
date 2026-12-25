@@ -61,10 +61,12 @@ https://studio-duo.synctune.it/
 
 The `synctune.it` DNS zone needs a `CNAME` record for `studio-duo` pointing to
 `synctune-music.github.io` (no `A` records for that name). Verify the domain under
-the account's **Settings > Pages** to prevent takeovers. `website/public/CNAME`
-records the domain in the deployed files; with Actions deployments, the
-repository Pages setting is what GitHub actually applies. The old
-`mbianchidev.github.io/studio-duo/` address redirects to the custom domain.
+the `synctune-music` organization's
+[**Settings > Pages**](https://github.com/organizations/synctune-music/settings/pages)
+to prevent takeovers. `website/public/CNAME` records the domain in the deployed
+files; with Actions deployments, the repository Pages setting is what GitHub
+actually applies. The old `mbianchidev.github.io/studio-duo/` address stopped
+working when the repository moved and does not redirect; link to the custom domain.
 
 `.github/workflows/website.yml` installs locked dependencies, audits, builds,
 checks the production site, and uploads only `website/dist/`. CI installs
