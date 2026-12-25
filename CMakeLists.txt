@@ -489,7 +489,7 @@ build scripts, dependency patches, assets, tests, and documentation needed to re
 Extract the application archive into an empty directory and follow README.md
 or docs/development.md. Set FETCHCONTENT_SOURCE_DIR_STUDIO_DUO_LAME to the
 extracted library directory to rebuild with a modified encoder.
-The application source is also published at https://github.com/mbianchidev/studio-duo.
+The application source is also published at https://github.com/synctune-music/studio-duo.
 See lame-COPYING.txt for the complete library license.
 ]=] @ONLY)
 configure_file(
@@ -677,7 +677,7 @@ target_compile_definitions(
         JUCE_PLUGINHOST_ARA=1
         JUCE_MODAL_LOOPS_PERMITTED=1
         STUDIO_DUO_VERSION="${PROJECT_VERSION}"
-        STUDIO_DUO_UPDATE_MANIFEST_URL="https://github.com/mbianchidev/studio-duo/releases/latest/download/update-manifest.json"
+        STUDIO_DUO_UPDATE_MANIFEST_URL="https://github.com/synctune-music/studio-duo/releases/latest/download/update-manifest.json"
 )
 
 if(WIN32)
@@ -811,7 +811,7 @@ function(studio_duo_add_bundled_plugin
     juce_add_plugin(
         ${target}
         COMPANY_NAME "Studio Duo"
-        COMPANY_WEBSITE "https://github.com/mbianchidev/studio-duo"
+        COMPANY_WEBSITE "https://github.com/synctune-music/studio-duo"
         COMPANY_EMAIL "opensource@studio-duo.invalid"
         BUNDLE_ID "${STUDIO_DUO_BUNDLE_ID}.${bundle_suffix}"
         PLUGIN_MANUFACTURER_CODE StDu
@@ -956,7 +956,7 @@ if(STUDIO_DUO_BUILD_TESTS)
     juce_add_plugin(
         StudioDuoAraFixture
         COMPANY_NAME "Studio Duo"
-        COMPANY_WEBSITE "https://github.com/mbianchidev/studio-duo"
+        COMPANY_WEBSITE "https://github.com/synctune-music/studio-duo"
         COMPANY_EMAIL "opensource@studio-duo.invalid"
         BUNDLE_ID "dev.mbianchi.studioduo.ara-fixture"
         PLUGIN_MANUFACTURER_CODE StDu
@@ -994,7 +994,7 @@ if(STUDIO_DUO_BUILD_TESTS)
     juce_add_plugin(
         StudioDuoRoutingFixture
         COMPANY_NAME "Studio Duo"
-        COMPANY_WEBSITE "https://github.com/mbianchidev/studio-duo"
+        COMPANY_WEBSITE "https://github.com/synctune-music/studio-duo"
         COMPANY_EMAIL "opensource@studio-duo.invalid"
         BUNDLE_ID "dev.mbianchi.studioduo.routing-fixture"
         PLUGIN_MANUFACTURER_CODE StDu

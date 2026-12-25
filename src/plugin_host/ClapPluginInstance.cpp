@@ -268,7 +268,7 @@ public:
                 this,
                 "Studio Duo",
                 "Studio Duo",
-                "https://github.com/mbianchidev/studio-duo",
+                "https://github.com/synctune-music/studio-duo",
                 STUDIO_DUO_VERSION,
                 getExtension,
                 requestRestart,

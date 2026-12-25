@@ -60,7 +60,7 @@ https://studio-duo.synctune.it/
 ```
 
 The `synctune.it` DNS zone needs a `CNAME` record for `studio-duo` pointing to
-`mbianchidev.github.io` (no `A` records for that name). Verify the domain under
+`synctune-music.github.io` (no `A` records for that name). Verify the domain under
 the account's **Settings > Pages** to prevent takeovers. `website/public/CNAME`
 records the domain in the deployed files; with Actions deployments, the
 repository Pages setting is what GitHub actually applies. The old

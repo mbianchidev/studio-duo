@@ -6,7 +6,7 @@ configure time. The `third_party/<dependency>/upstream/*.diff` files are the
 same fixes regenerated against each upstream head, ready to submit. They are
 not applied by the build and are not part of the CI dependency-cache key.
 
-Tracking issue: [mbianchidev/studio-duo#72](https://github.com/mbianchidev/studio-duo/issues/72).
+Tracking issue: [synctune-music/studio-duo#72](https://github.com/synctune-music/studio-duo/issues/72).
 
 ## Status
 
