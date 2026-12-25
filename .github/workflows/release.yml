@@ -309,7 +309,9 @@ jobs:
         working-directory: dist
         shell: bash
         env:
-          REPOSITORY: ${{ github.repository }}
+          # Studio Duo 1.8.0 and older only trust this owner, and GitHub redirects
+          # it after the transfer. Never recreate mbianchidev/studio-duo.
+          REPOSITORY: mbianchidev/studio-duo
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.validate.outputs.version }}
         run: |

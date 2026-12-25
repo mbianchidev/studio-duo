@@ -110,6 +110,30 @@ void manifestParsing()
             && windows->asset.sizeBytes == 654321,
         "The Windows update package is parsed.");
 
+    for (const auto platform : { studio::UpdatePlatform::macOS,
+                                 studio::UpdatePlatform::windowsInstaller })
+        expect(
+            studio::parseUpdateManifest(
+                validManifest().replace(
+                    "github.com/mbianchidev/studio-duo/",
+                    "github.com/synctune-music/studio-duo/"),
+                platform,
+                error)
+                .has_value(),
+            "Update packages from the repository's new owner are accepted.");
+
+    for (const auto* repository : { "example/studio-duo", "synctune-music/other",
+                                    "synctune-music-example/studio-duo" })
+        expect(
+            !studio::parseUpdateManifest(
+                 validManifest().replace(
+                     "github.com/mbianchidev/studio-duo/",
+                     "github.com/" + juce::String(repository) + "/"),
+                 studio::UpdatePlatform::macOS,
+                 error)
+                 .has_value(),
+            "Update packages from any other repository are rejected.");
+
     const auto untrusted = validManifest().replace(
         "https://github.com/mbianchidev/studio-duo/releases/download/",
         "https://example.com/download/");
